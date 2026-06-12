@@ -10,11 +10,11 @@ OLLAMA_URL = "http://localhost:11434/api/embed"
 
 # Pairs of terms to compare: (term_a, term_b, expected_relationship)
 TEST_PAIRS = [
-    ("AML compliance", "anti-money laundering procedures", "related"),
-    ("KYC requirements", "know your customer checks", "related"),
-    ("mortgage interest rate", "anti-money laundering", "unrelated"),
-    ("suspicious transaction reporting", "SAR filing obligations", "related"),
-    ("credit risk assessment", "customer identity verification", "unrelated"),
+    ("workplace conduct policy", "anti-harassment procedures", "related"),
+    ("onboarding requirements", "new hire orientation checklist", "related"),
+    ("health insurance premium", "anti-harassment", "unrelated"),
+    ("employee grievance reporting", "formal complaint filing obligations", "related"),
+    ("performance review", "employee background check", "unrelated"),
 ]
 
 SIMILARITY_THRESHOLD = 0.75  # above this we consider terms "similar"

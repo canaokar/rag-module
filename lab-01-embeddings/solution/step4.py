@@ -1,6 +1,6 @@
 """
 Step 4 Solution: Experiment with chunk length impact on embedding similarity.
-Embed a full paragraph, then split into sentences and embed each individually.
+Embed a full paragraph about workplace conduct policy, then split into sentences and embed each individually.
 Compare full-paragraph embedding to each sentence embedding.
 """
 
@@ -9,14 +9,14 @@ import requests
 
 OLLAMA_URL = "http://localhost:11434/api/embed"
 
-AML_PARAGRAPH = (
-    "Financial institutions must implement robust anti-money laundering controls "
-    "to detect and prevent illicit financial activity. All customer accounts are "
-    "subject to ongoing transaction monitoring using automated screening systems. "
-    "Transactions exceeding the reporting threshold of 10,000 GBP must be flagged "
-    "for further review. Suspicious activity reports must be filed with the National "
-    "Crime Agency within the prescribed timeframe. Failure to comply with AML "
-    "regulations may result in significant regulatory penalties and reputational damage."
+CONDUCT_PARAGRAPH = (
+    "All employees must adhere to the company workplace conduct policy "
+    "to maintain a respectful and inclusive work environment. All reported incidents are "
+    "subject to prompt investigation using established review procedures. "
+    "Incidents involving potential violations of the conduct policy must be escalated "
+    "to Human Resources for further review. Formal complaints must be filed with the "
+    "HR department within the prescribed timeframe. Failure to comply with conduct "
+    "policies may result in disciplinary action up to and including termination."
 )
 
 
@@ -57,15 +57,15 @@ def split_into_sentences(text):
 
 if __name__ == "__main__":
     print("Full paragraph:")
-    print(f"  {AML_PARAGRAPH[:80]}...\n")
-    print(f"Paragraph word count: {len(AML_PARAGRAPH.split())}\n")
+    print(f"  {CONDUCT_PARAGRAPH[:80]}...\n")
+    print(f"Paragraph word count: {len(CONDUCT_PARAGRAPH.split())}\n")
 
     # Embed the full paragraph
-    full_embedding = get_embedding(AML_PARAGRAPH)
+    full_embedding = get_embedding(CONDUCT_PARAGRAPH)
     print(f"Full paragraph embedding dimensions: {len(full_embedding)}\n")
 
     # Split and embed each sentence
-    sentences = split_into_sentences(AML_PARAGRAPH)
+    sentences = split_into_sentences(CONDUCT_PARAGRAPH)
     print(f"Number of sentences: {len(sentences)}\n")
 
     print("Similarity of each sentence to the full paragraph:")

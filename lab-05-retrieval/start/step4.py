@@ -61,7 +61,7 @@ def hybrid_search(query, top_k=5, vector_weight=0.7, text_weight=0.3):
 
 
 if __name__ == "__main__":
-    query = "suspicious transaction reporting requirements"
+    query = "workplace harassment reporting requirements"
     print(f"Query: {query}\n")
 
     print("=== Hybrid search results ===")

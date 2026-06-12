@@ -83,7 +83,7 @@ if __name__ == "__main__":
     print("IVFFlat index created.")
 
     # Run a similarity search
-    query = "What identity documents are needed for new customers?"
+    query = "What documents are needed during onboarding?"
     print(f"\nQuery: \"{query}\"")
     query_embedding = get_embedding(query)
 

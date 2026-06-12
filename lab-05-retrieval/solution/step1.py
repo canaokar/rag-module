@@ -64,7 +64,7 @@ def vector_search(query, top_k=5):
 
 
 if __name__ == "__main__":
-    query = "What are the KYC requirements?"
+    query = "What are the onboarding requirements for new employees?"
     print(f"Searching for: {query}\n")
 
     results = vector_search(query, top_k=5)

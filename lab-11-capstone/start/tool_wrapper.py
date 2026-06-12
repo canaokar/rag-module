@@ -22,7 +22,7 @@ OLLAMA_CHAT_URL = "http://localhost:11434/api/chat"
 
 TOOL_SCHEMA = {
     "name": "policy_search",
-    "description": "Search banking regulatory policies and return relevant information with citations.",
+    "description": "Search company policies and return relevant information with citations.",
     "parameters": {
         "type": "object",
         "properties": {
@@ -35,7 +35,7 @@ TOOL_SCHEMA = {
                 "description": "Optional filters to narrow search",
                 "properties": {
                     "doc_type": {"type": "string", "description": "Filter by document type"},
-                    "regulatory_body": {"type": "string", "description": "Filter by regulatory body"},
+                    "department": {"type": "string", "description": "Filter by department"},
                     "sources": {
                         "type": "array",
                         "items": {"type": "string"},
@@ -77,7 +77,7 @@ def policy_search_tool(query, filters=None):
 
     Args:
         query: The policy question to search for.
-        filters: Optional dict with doc_type, regulatory_body, and/or sources.
+        filters: Optional dict with doc_type, department, and/or sources.
 
     Returns:
         dict with keys:
@@ -114,13 +114,13 @@ if __name__ == "__main__":
     # Test tool execution
     print("\nExecuting tool...")
     result = execute_tool("policy_search", {
-        "query": "What are the KYC requirements for new customers?"
+        "query": "What are the onboarding requirements for new employees?"
     })
     print(f"\nResult: {json.dumps(result, indent=2)}")
 
     # Test with filters
     result_filtered = execute_tool("policy_search", {
-        "query": "AML reporting thresholds",
-        "filters": {"doc_type": "AML Policy", "sources": ["policies", "updates"]}
+        "query": "What is the disciplinary action process?",
+        "filters": {"doc_type": "Workplace Conduct", "sources": ["policies", "updates"]}
     })
     print(f"\nFiltered result: {json.dumps(result_filtered, indent=2)}")

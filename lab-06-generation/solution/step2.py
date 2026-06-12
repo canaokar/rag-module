@@ -4,36 +4,36 @@ Lab 06, Step 2 Solution: Context Formatting and Prompt Construction
 
 SAMPLE_CHUNKS = [
     {
-        "content": "All customers must undergo identity verification before account opening. "
-                   "Acceptable documents include government-issued photo ID, proof of address "
-                   "dated within three months, and a valid tax identification number.",
-        "heading": "Customer Identity Verification",
-        "doc_title": "KYC Policy Framework v2.1",
+        "content": "All new employees must complete identity verification before their start date. "
+                   "Required documents include government-issued photo ID, proof of address "
+                   "dated within three months, and a valid Social Security number or tax identification number.",
+        "heading": "Employee Identity Verification",
+        "doc_title": "Onboarding Procedures Guide v2.1",
         "score": 0.87
     },
     {
-        "content": "Enhanced due diligence is required for politically exposed persons (PEPs) "
-                   "and customers from high-risk jurisdictions. Additional documentation and "
-                   "senior management approval are mandatory.",
-        "heading": "Enhanced Due Diligence Requirements",
-        "doc_title": "KYC Policy Framework v2.1",
+        "content": "Enhanced background checks are required for employees in senior leadership roles "
+                   "and positions with access to sensitive data. Additional documentation and "
+                   "HR director approval are mandatory.",
+        "heading": "Enhanced Background Check Requirements",
+        "doc_title": "Onboarding Procedures Guide v2.1",
         "score": 0.82
     },
     {
-        "content": "Customer risk assessments must be reviewed annually for standard-risk "
-                   "customers and semi-annually for high-risk customers. Any changes in "
-                   "customer activity patterns must trigger an immediate review.",
+        "content": "Employee performance reviews must be conducted annually for all staff "
+                   "and semi-annually for employees on performance improvement plans. Any changes in "
+                   "employee conduct patterns must trigger an immediate review.",
         "heading": "Ongoing Monitoring",
-        "doc_title": "AML Compliance Procedures 2024",
+        "doc_title": "Code of Conduct Handbook 2024",
         "score": 0.74
     }
 ]
 
-SYSTEM_PROMPT = """You are PolicyChat, a banking regulatory policy assistant.
+SYSTEM_PROMPT = """You are PolicyChat, a company policy assistant.
 Answer questions using ONLY the provided context from policy documents.
 Always cite the source document title for each claim you make.
 If the context does not contain enough information to answer, say so clearly.
-Use professional, precise language appropriate for banking compliance."""
+Use professional, clear language appropriate for workplace policy guidance."""
 
 
 def format_context(chunks):
@@ -67,7 +67,7 @@ def build_messages(query, chunks):
 
 
 if __name__ == "__main__":
-    query = "What documents are needed for KYC verification?"
+    query = "What documents are needed during onboarding?"
 
     context_str = format_context(SAMPLE_CHUNKS)
     print("=== Formatted Context ===")

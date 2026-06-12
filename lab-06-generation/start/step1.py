@@ -1,8 +1,8 @@
 """
 Lab 06, Step 1: Design the PolicyChat System Prompt
 
-Craft a system prompt that instructs the LLM to behave as a banking
-regulatory policy assistant with strict grounding rules.
+Craft a system prompt that instructs the LLM to behave as a company
+policy assistant with strict grounding rules.
 """
 
 
@@ -12,7 +12,7 @@ regulatory policy assistant with strict grounding rules.
 # 2. Cite sources by document title for each claim.
 # 3. Say "I don't have enough information to answer that question" when context
 #    does not cover the query.
-# 4. Use professional banking/compliance language.
+# 4. Use professional workplace policy language.
 # 5. Structure answers clearly with bullet points where appropriate.
 
 SYSTEM_PROMPT = """"""

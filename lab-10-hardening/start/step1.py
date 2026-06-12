@@ -2,7 +2,7 @@
 Lab 10 - Step 1: Query Rewriting
 
 Use the Ollama LLM to reformulate vague or informal queries into precise
-banking policy questions before sending them to the retrieval pipeline.
+company policy questions before sending them to the retrieval pipeline.
 """
 
 import requests
@@ -22,7 +22,7 @@ def chat_with_llm(messages):
 
 
 def rewrite_query(query):
-    """Rewrite a vague or informal query into a precise banking policy question.
+    """Rewrite a vague or informal query into a precise company policy question.
 
     If the query is too vague or lacks sufficient context to rewrite meaningfully,
     return None and explain why.
@@ -37,17 +37,17 @@ def rewrite_query(query):
     """
     # TODO: implement
     # Hint: Create a system prompt that instructs the LLM to act as a query
-    # rewriting assistant for a banking policy search system. Ask it to return
+    # rewriting assistant for a company policy search system. Ask it to return
     # a JSON object with "rewritten" and "explanation" fields.
     ...
 
 
 if __name__ == "__main__":
     test_queries = [
-        "what about loans?",
-        "AML stuff",
+        "what about PTO?",
+        "PTO stuff",
         "can I do that?",
-        "tell me about customer checks",
+        "tell me about employee onboarding",
     ]
 
     print("Query Rewriting Test\n")

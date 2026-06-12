@@ -52,7 +52,7 @@ def search_with_threshold(query, top_k=5, threshold=0.3):
 
 if __name__ == "__main__":
     # In-scope query -- should return results
-    query_good = "What are the KYC requirements?"
+    query_good = "What are the onboarding requirements for new employees?"
     print(f"Query: {query_good}")
     results, msg = search_with_threshold(query_good)
     if msg:

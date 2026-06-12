@@ -22,7 +22,7 @@ OLLAMA_CHAT_URL = "http://localhost:11434/api/chat"
 
 TOOL_SCHEMA = {
     "name": "policy_search",
-    "description": "Search banking regulatory policies and return relevant information with citations.",
+    "description": "Search company policies and return relevant information with citations.",
     "parameters": {
         "type": "object",
         "properties": {
@@ -35,7 +35,7 @@ TOOL_SCHEMA = {
                 "description": "Optional filters to narrow search",
                 "properties": {
                     "doc_type": {"type": "string", "description": "Filter by document type"},
-                    "regulatory_body": {"type": "string", "description": "Filter by regulatory body"},
+                    "department": {"type": "string", "description": "Filter by department"},
                     "sources": {
                         "type": "array",
                         "items": {"type": "string"},
@@ -65,7 +65,7 @@ def chat_with_llm(messages):
     return response.json()["message"]["content"]
 
 
-def search_policies(query, embedding, top_k=5, doc_type=None, regulatory_body=None):
+def search_policies(query, embedding, top_k=5, doc_type=None, department=None):
     """Search the policy_chunks table with optional filters."""
     conn = psycopg2.connect(**DB_CONFIG)
     cur = conn.cursor()
@@ -78,9 +78,9 @@ def search_policies(query, embedding, top_k=5, doc_type=None, regulatory_body=No
         where_clauses.append("pd.doc_type = %s")
         params.append(doc_type)
 
-    if regulatory_body:
-        where_clauses.append("pd.regulatory_body = %s")
-        params.append(regulatory_body)
+    if department:
+        where_clauses.append("pd.department = %s")
+        params.append(department)
 
     where_str = ""
     if where_clauses:
@@ -111,8 +111,8 @@ def search_policies(query, embedding, top_k=5, doc_type=None, regulatory_body=No
     return results
 
 
-def search_updates(query, embedding, top_k=5, regulatory_body=None):
-    """Search the regulatory_updates table with optional filters."""
+def search_updates(query, embedding, top_k=5, department=None):
+    """Search the policy_updates table with optional filters."""
     conn = psycopg2.connect(**DB_CONFIG)
     cur = conn.cursor()
 
@@ -120,7 +120,7 @@ def search_updates(query, embedding, top_k=5, regulatory_body=None):
     cur.execute("""
         SELECT EXISTS (
             SELECT FROM information_schema.tables
-            WHERE table_name = 'regulatory_updates'
+            WHERE table_name = 'policy_updates'
         )
     """)
     if not cur.fetchone()[0]:
@@ -131,9 +131,9 @@ def search_updates(query, embedding, top_k=5, regulatory_body=None):
     where_clauses = []
     params = [str(embedding), str(embedding)]
 
-    if regulatory_body:
-        where_clauses.append("regulatory_body = %s")
-        params.append(regulatory_body)
+    if department:
+        where_clauses.append("department = %s")
+        params.append(department)
 
     where_str = ""
     if where_clauses:
@@ -146,7 +146,7 @@ def search_updates(query, embedding, top_k=5, regulatory_body=None):
                1 - (embedding <=> %s::vector) AS score,
                doc_id,
                title
-        FROM regulatory_updates
+        FROM policy_updates
         {where_str}
         ORDER BY embedding <=> %s::vector
         LIMIT %s
@@ -186,7 +186,7 @@ def policy_search_tool(query, filters=None):
 
     sources = filters.get("sources", ["policies", "updates"])
     doc_type = filters.get("doc_type")
-    regulatory_body = filters.get("regulatory_body")
+    department = filters.get("department")
 
     try:
         embedding = get_embedding(query)
@@ -204,7 +204,7 @@ def policy_search_tool(query, filters=None):
         try:
             policy_results = search_policies(
                 query, embedding, top_k=5,
-                doc_type=doc_type, regulatory_body=regulatory_body)
+                doc_type=doc_type, department=department)
             all_results.extend(policy_results)
         except Exception as e:
             print(f"Warning: Policy search failed: {e}")
@@ -214,7 +214,7 @@ def policy_search_tool(query, filters=None):
         try:
             update_results = search_updates(
                 query, embedding, top_k=5,
-                regulatory_body=regulatory_body)
+                department=department)
             all_results.extend(update_results)
         except Exception as e:
             print(f"Warning: Update search failed: {e}")
@@ -226,12 +226,12 @@ def policy_search_tool(query, filters=None):
     if confidence == "low":
         answer = ("I'm not confident I have relevant information to answer "
                   "this question. Please try rephrasing or contact the "
-                  "compliance team directly.")
+                  "HR department directly.")
     else:
         context_parts = []
         for r in all_results:
             source_label = ("Policy" if r["source_type"] == "policy"
-                            else "Regulatory Update")
+                            else "Policy Update")
             context_parts.append(
                 f"[{source_label}: {r.get('doc_id', 'N/A')} - "
                 f"{r.get('title', 'Untitled')}]\n{r['content']}")
@@ -240,7 +240,7 @@ def policy_search_tool(query, filters=None):
 
         messages = [
             {"role": "system", "content": (
-                "You are a banking policy assistant. Answer the question "
+                "You are a company policy assistant. Answer the question "
                 "using only the provided context. Cite document IDs when "
                 "referencing specific policies or updates."
             )},
@@ -303,14 +303,14 @@ if __name__ == "__main__":
     # Test tool execution
     print("\nExecuting tool...")
     result = execute_tool("policy_search", {
-        "query": "What are the KYC requirements for new customers?"
+        "query": "What are the onboarding requirements for new employees?"
     })
     print(f"\nResult: {json.dumps(result, indent=2)}")
 
     # Test with filters
     result_filtered = execute_tool("policy_search", {
-        "query": "AML reporting thresholds",
-        "filters": {"doc_type": "AML Policy", "sources": ["policies", "updates"]}
+        "query": "What is the disciplinary action process?",
+        "filters": {"doc_type": "Workplace Conduct", "sources": ["policies", "updates"]}
     })
     print(f"\nFiltered result: {json.dumps(result_filtered, indent=2)}")
 

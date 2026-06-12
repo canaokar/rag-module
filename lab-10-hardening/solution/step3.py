@@ -90,11 +90,11 @@ def rag_pipeline_with_logging(query, rewritten_query=None):
     if confidence == "low":
         response = ("I'm not confident I have relevant information to answer "
                     "this question. Please try rephrasing or contact the "
-                    "compliance team directly.")
+                    "HR team directly.")
     else:
         context = "\n\n".join(c["content"] for c in chunks)
         messages = [
-            {"role": "system", "content": "You are a banking policy assistant. "
+            {"role": "system", "content": "You are a company policy assistant. "
              "Answer questions using only the provided context."},
             {"role": "user", "content": f"Context:\n{context}\n\nQuestion: {query}"}
         ]
@@ -159,9 +159,9 @@ if __name__ == "__main__":
         os.remove(AUDIT_LOG_FILE)
 
     test_queries = [
-        "What are the KYC requirements?",
-        "How do I report a suspicious transaction?",
-        "What is the capital adequacy ratio?",
+        "What are the onboarding requirements for new employees?",
+        "How do I file an employee grievance?",
+        "What are the performance review requirements?",
     ]
 
     print("Running RAG pipeline with audit logging\n")

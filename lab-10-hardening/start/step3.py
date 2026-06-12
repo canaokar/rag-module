@@ -129,9 +129,9 @@ if __name__ == "__main__":
         os.remove(AUDIT_LOG_FILE)
 
     test_queries = [
-        "What are the KYC requirements?",
-        "How do I report a suspicious transaction?",
-        "What is the capital adequacy ratio?",
+        "What are the onboarding requirements for new employees?",
+        "How do I file an employee grievance?",
+        "What are the performance review requirements?",
     ]
 
     print("Running RAG pipeline with audit logging\n")

@@ -1,7 +1,7 @@
 """
 Lab 05, Step 2: Metadata-Filtered Vector Search
 
-Add optional filters (doc_type, regulatory_body, effective_date) to the
+Add optional filters (doc_type, department, effective_date) to the
 vector similarity search by joining policy_chunks with policy_documents.
 """
 
@@ -26,15 +26,15 @@ def get_embedding(text):
     return response.json()["embeddings"][0]
 
 
-def filtered_vector_search(query, top_k=5, doc_type=None, regulatory_body=None, effective_after=None):
+def filtered_vector_search(query, top_k=5, doc_type=None, department=None, effective_after=None):
     """
     Vector search with optional metadata filters.
 
     Args:
         query: The search query string.
         top_k: Number of top results to return.
-        doc_type: Filter by document type (e.g., "AML").
-        regulatory_body: Filter by regulatory body.
+        doc_type: Filter by document type (e.g., "Workplace Conduct").
+        department: Filter by department.
         effective_after: Filter for documents effective after this date (YYYY-MM-DD string).
 
     Returns:
@@ -46,7 +46,7 @@ def filtered_vector_search(query, top_k=5, doc_type=None, regulatory_body=None, 
     #    on policy_chunks.document_id = policy_documents.doc_id.
     # 3. Dynamically build a WHERE clause:
     #    - If doc_type is provided, add: pd.doc_type = %s
-    #    - If regulatory_body is provided, add: pd.regulatory_body = %s
+    #    - If department is provided, add: pd.department = %s
     #    - If effective_after is provided, add: pd.effective_date > %s
     #    Use parameterized queries (never string-format user input).
     # 4. ORDER BY embedding <=> query_vector, LIMIT top_k.
@@ -55,7 +55,7 @@ def filtered_vector_search(query, top_k=5, doc_type=None, regulatory_body=None, 
 
 
 if __name__ == "__main__":
-    query = "anti-money laundering reporting"
+    query = "anti-harassment reporting"
 
     print("=== Unfiltered search ===")
     results = filtered_vector_search(query, top_k=3)
@@ -65,8 +65,8 @@ if __name__ == "__main__":
     else:
         print("  No results.")
 
-    print("\n=== Filtered: doc_type=AML ===")
-    results = filtered_vector_search(query, top_k=3, doc_type="AML")
+    print("\n=== Filtered: doc_type=Workplace Conduct ===")
+    results = filtered_vector_search(query, top_k=3, doc_type="Workplace Conduct")
     if results:
         for r in results:
             print(f"  [{r['score']:.4f}] {r['doc_title']} -- {r['heading']}")

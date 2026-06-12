@@ -1,5 +1,5 @@
 -- PolicyChat schema for pgvector database
--- Sets up tables and indexes for banking policy document storage and retrieval
+-- Sets up tables and indexes for policy document storage and retrieval
 
 CREATE EXTENSION IF NOT EXISTS vector;
 
@@ -10,7 +10,7 @@ CREATE TABLE policy_documents (
     title TEXT NOT NULL,
     doc_type TEXT NOT NULL,
     effective_date DATE,
-    regulatory_body TEXT,
+    department TEXT,
     jurisdiction TEXT,
     content TEXT,
     metadata JSONB,
@@ -54,6 +54,6 @@ CREATE INDEX idx_policy_chunks_search_vector
 CREATE INDEX idx_policy_documents_doc_type
     ON policy_documents (doc_type);
 
--- B-tree index for filtering documents by regulatory body
-CREATE INDEX idx_policy_documents_regulatory_body
-    ON policy_documents (regulatory_body);
+-- B-tree index for filtering documents by department
+CREATE INDEX idx_policy_documents_department
+    ON policy_documents (department);

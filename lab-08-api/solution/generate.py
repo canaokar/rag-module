@@ -48,13 +48,13 @@ def generate_answer(query, search_results):
 if __name__ == "__main__":
     sample_results = [
         {
-            "content": "All customers must undergo identity verification before account opening.",
-            "heading": "Customer Identity Verification",
-            "doc_title": "KYC Policy Framework v2.1",
+            "content": "All new hires must complete document verification before their start date.",
+            "heading": "Employee Document Verification",
+            "doc_title": "Onboarding Procedures Guide v2.1",
             "score": 0.87,
             "metadata": {}
         }
     ]
-    result = generate_answer("What are KYC requirements?", sample_results)
+    result = generate_answer("What are the onboarding requirements for new employees?", sample_results)
     print(f"Answer: {result['answer']}")
     print(f"Sources: {result['sources']}")

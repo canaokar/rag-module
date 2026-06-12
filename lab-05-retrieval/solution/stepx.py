@@ -111,7 +111,7 @@ def rerank(results, query, recency_weight=0.2, keyword_weight=0.1):
 
 
 if __name__ == "__main__":
-    query = "KYC customer due diligence"
+    query = "employee onboarding checklist"
     print(f"Query: {query}\n")
 
     results = initial_retrieval(query, top_k=8)

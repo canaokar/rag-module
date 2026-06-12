@@ -30,7 +30,7 @@ Open `start/step1.py` and implement the TODO sections.
   - Only answer from provided context
   - Cite sources by document title
   - Admit when information is insufficient
-  - Use professional banking language
+  - Use professional workplace policy language
 
 ### Checkpoint
 Run the script and review your prompt. It should be clear, specific, and
@@ -79,7 +79,7 @@ Open `start/step3.py` and implement the TODO sections.
 - `ask()`: orchestrates the full flow from query to answer.
 
 ### Checkpoint
-Run the script and verify that you get a coherent answer about KYC
+Run the script and verify that you get a coherent answer about onboarding
 requirements that cites specific policy documents.
 
 ```
@@ -104,7 +104,7 @@ Open `start/step4.py` and implement the TODO sections.
 
 ### Checkpoint
 Run the script with the three test queries. Verify that:
-- The banking policy query gets a real answer with sources.
+- The company policy query gets a real answer with sources.
 - The weather query is flagged as out of scope.
 - The quantum computing query gets a low-confidence or no-match response.
 

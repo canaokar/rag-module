@@ -1,8 +1,8 @@
 """
 Lab 07, Step 2: Pure JSONB Queries
 
-Query policy_chunks using JSONB operators to filter by tags, regulatory
-body, and review status stored in the metadata column.
+Query policy_chunks using JSONB operators to filter by tags, department,
+and review status stored in the metadata column.
 """
 
 import psycopg2
@@ -21,10 +21,10 @@ def find_by_tag(tag):
     """
     Find all chunks whose metadata 'tags' array contains the given tag.
 
-    Use the JSONB containment operator: metadata->'tags' @> '["aml"]'::jsonb
+    Use the JSONB containment operator: metadata->'tags' @> '["conduct"]'::jsonb
 
     Args:
-        tag: A tag string, e.g., "aml".
+        tag: A tag string, e.g., "conduct".
 
     Returns:
         List of dicts with keys: id, heading, content_preview, tags.
@@ -66,8 +66,8 @@ def find_by_multiple_conditions(tag=None, review_status=None):
 
 
 if __name__ == "__main__":
-    print("=== Chunks tagged 'aml' ===")
-    results = find_by_tag("aml")
+    print("=== Chunks tagged 'conduct' ===")
+    results = find_by_tag("conduct")
     print(f"Found {len(results)} chunks")
     for r in results[:3]:
         print(f"  [{r['id']}] {r['heading']} -- tags: {r['tags']}")

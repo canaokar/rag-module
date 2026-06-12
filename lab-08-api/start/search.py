@@ -13,8 +13,8 @@ def search_policies(query, filters=None, top_k=5):
     Args:
         query: The search query string.
         filters: Optional dict with keys:
-            - doc_type: Filter by document type (e.g., "AML").
-            - regulatory_body: Filter by regulatory body.
+            - doc_type: Filter by document type (e.g., "Workplace Conduct").
+            - department: Filter by department.
             - tag: Filter by metadata tag.
             - review_status: Filter by metadata review_status.
         top_k: Number of top results to return.
@@ -27,7 +27,7 @@ def search_policies(query, filters=None, top_k=5):
     # 2. Build a SQL query joining policy_chunks with policy_documents.
     # 3. Dynamically add WHERE conditions based on filters dict:
     #    - doc_type: pd.doc_type = %s
-    #    - regulatory_body: pd.regulatory_body = %s
+    #    - department: pd.department = %s
     #    - tag: pc.metadata->'tags' @> %s::jsonb
     #    - review_status: pc.metadata->>'review_status' = %s
     # 4. Order by cosine distance, limit to top_k.
@@ -36,7 +36,7 @@ def search_policies(query, filters=None, top_k=5):
 
 
 if __name__ == "__main__":
-    results = search_policies("What are the KYC requirements?", top_k=3)
+    results = search_policies("What are the onboarding requirements for new employees?", top_k=3)
     if results:
         for r in results:
             print(f"[{r['score']:.4f}] {r['doc_title']} -- {r['heading']}")

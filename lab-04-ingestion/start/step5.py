@@ -78,7 +78,7 @@ if __name__ == "__main__":
     print(f"Total chunks: {chunk_count}")
 
     # Test similarity query
-    query = "What are the KYC requirements?"
+    query = "What are the onboarding requirements for new employees?"
     print(f"\nTest query: \"{query}\"")
     query_embedding = get_embedding(query)
 

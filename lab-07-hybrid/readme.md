@@ -27,7 +27,7 @@ Open `start/step1.py` and implement the TODO sections.
 
 ### What you are building
 - `derive_tags()`: scans chunk content for keywords and maps them to tags
-  like "aml", "kyc", "lending", "compliance".
+  like "conduct", "onboarding", "benefits", "compliance".
 - `derive_review_status()`: assigns one of "current", "under_review", or
   "archived" to simulate real-world document lifecycle.
 - `enrich_metadata()`: updates every row in policy_chunks with the derived
@@ -131,6 +131,6 @@ python start/step4.py
 ---
 
 ## Stretch Goals
-- Add a "regulatory_body" field to the JSONB metadata and filter by it in hybrid queries.
+- Add a "department" field to the JSONB metadata and filter by it in hybrid queries.
 - Implement a faceted search that returns result counts grouped by tag, giving users an overview before they drill down.
 - Experiment with GIN indexes using the jsonb_path_ops operator class and compare performance against the default operator class.

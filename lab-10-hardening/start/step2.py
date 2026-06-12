@@ -88,7 +88,7 @@ def generate_tiered_response(query, chunks, confidence):
     - Medium confidence: Generate an answer but append a caveat noting the
       answer is based on partially matching documents.
     - Low confidence: Return a message stating insufficient confidence and
-      suggesting the user rephrase or contact the compliance team.
+      suggesting the user rephrase or contact the HR team.
 
     Args:
         query: The original query.
@@ -104,9 +104,9 @@ def generate_tiered_response(query, chunks, confidence):
 
 if __name__ == "__main__":
     test_queries = [
-        "What are the KYC verification requirements for new customers?",
-        "How does quantum computing affect banking policy?",
-        "What is the process for reporting suspicious transactions?",
+        "What are the onboarding requirements for new employees?",
+        "How does artificial intelligence affect company policy?",
+        "What is the process for filing an employee grievance?",
     ]
 
     print("Tiered Response Test\n")

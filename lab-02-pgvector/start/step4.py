@@ -70,7 +70,7 @@ if __name__ == "__main__":
     conn.autocommit = True
     cur = conn.cursor()
 
-    query = "What are the AML reporting requirements?"
+    query = "What is the disciplinary action process?"
     print(f"Query: \"{query}\"")
     query_embedding = get_embedding(query)
 

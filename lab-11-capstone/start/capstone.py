@@ -1,7 +1,7 @@
 """
 Lab 11 - Capstone: Multi-Source RAG
 
-Build a RAG system that ingests regulatory updates alongside existing policies,
+Build a RAG system that ingests policy updates alongside existing policies,
 searches across both sources, generates answers with source attribution,
 and detects potential conflicts between policies and updates.
 """
@@ -56,10 +56,10 @@ def parse_frontmatter(text):
     ...
 
 
-def ingest_regulatory_updates(directory_path):
-    """Load and ingest regulatory update documents into the database.
+def ingest_policy_updates(directory_path):
+    """Load and ingest policy update documents into the database.
 
-    Creates a regulatory_updates table if needed, chunks and embeds the documents,
+    Creates a policy_updates table if needed, chunks and embeds the documents,
     and stores them with their metadata.
 
     The table should have columns:
@@ -67,7 +67,7 @@ def ingest_regulatory_updates(directory_path):
     - doc_id: text (e.g. UPDATE-001)
     - title: text
     - effective_date: date
-    - regulatory_body: text
+    - department: text
     - update_type: text
     - content: text (the chunk content)
     - embedding: vector(1024)
@@ -78,7 +78,7 @@ def ingest_regulatory_updates(directory_path):
 
 
 def multi_source_search(query, sources=None, top_k=5):
-    """Search across multiple data sources (policies and regulatory updates).
+    """Search across multiple data sources (policies and policy updates).
 
     Args:
         query: The search query string
@@ -98,7 +98,7 @@ def generate_multi_source_answer(query, policy_results, update_results):
     """Generate an answer using context from multiple sources.
 
     The answer should clearly attribute information to its source type
-    (Policy Document vs Regulatory Update) and flag any potential conflicts.
+    (Policy Document vs Policy Update) and flag any potential conflicts.
 
     Args:
         query: The user query.
@@ -115,12 +115,12 @@ def generate_multi_source_answer(query, policy_results, update_results):
 def detect_conflicts(policy_results, update_results):
     """Identify potential conflicts between existing policies and newer updates.
 
-    Uses the LLM to compare policy content with regulatory updates and
+    Uses the LLM to compare policy content with policy updates and
     flag areas where policies may need revision.
 
     Args:
         policy_results: List of policy search results.
-        update_results: List of regulatory update search results.
+        update_results: List of policy update search results.
 
     Returns:
         A list of conflict description strings, or an empty list if none found.
@@ -130,13 +130,13 @@ def detect_conflicts(policy_results, update_results):
 
 
 if __name__ == "__main__":
-    # Step 1: Ingest regulatory updates
-    updates_dir = "../data/regulatory_updates"
-    print("Ingesting regulatory updates...")
-    ingest_regulatory_updates(updates_dir)
+    # Step 1: Ingest policy updates
+    updates_dir = "../data/policy_updates"
+    print("Ingesting policy updates...")
+    ingest_policy_updates(updates_dir)
 
     # Step 2: Multi-source search
-    query = "What are the current KYC requirements and any recent changes?"
+    query = "What are the current onboarding requirements and any recent changes?"
     print(f"\nSearching: {query}")
     results = multi_source_search(query)
 

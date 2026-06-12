@@ -22,11 +22,11 @@ BEDROCK_MODEL_ID = "meta.llama3-8b-instruct-v1:0"
 AWS_REGION = "us-east-1"  # Change to your region
 bedrock_client = boto3.client("bedrock-runtime", region_name=AWS_REGION)
 
-SYSTEM_PROMPT = """You are PolicyChat, a banking regulatory policy assistant.
+SYSTEM_PROMPT = """You are PolicyChat, a company policy assistant.
 Answer questions using ONLY the provided context from policy documents.
 Always cite the source document title for each claim you make.
 If the context does not contain enough information to answer, say so clearly.
-Use professional, precise language appropriate for banking compliance."""
+Use professional, clear language appropriate for workplace policy guidance."""
 
 SIMILARITY_THRESHOLD = 0.3
 
@@ -54,7 +54,7 @@ def chat_with_llm(messages):
 
 def is_out_of_scope(query):
     """
-    Check if the query is clearly outside banking policy scope.
+    Check if the query is clearly outside company policy scope.
     """
     query_lower = query.lower()
     for keyword in OUT_OF_SCOPE_KEYWORDS:
@@ -121,10 +121,10 @@ def handle_query(query):
     if is_out_of_scope(query):
         return {
             "answer": (
-                "I am PolicyChat, a banking regulatory policy assistant. "
-                "Your question appears to be outside the scope of banking "
-                "policy and compliance. Please ask a question related to "
-                "regulatory policies, compliance procedures, or banking "
+                "I am PolicyChat, a company policy assistant. "
+                "Your question appears to be outside the scope of company "
+                "policies and procedures. Please ask a question related to "
+                "company policies, HR procedures, or workplace "
                 "guidelines."
             ),
             "status": "out_of_scope",
@@ -151,7 +151,7 @@ def handle_query(query):
                 "I found some documents, but none are sufficiently relevant "
                 "to provide a reliable answer. The closest matches had low "
                 "similarity scores. Please try a more specific question "
-                "related to banking regulatory policies."
+                "related to company policies."
             ),
             "status": "low_confidence",
             "sources": []
@@ -186,7 +186,7 @@ def handle_query(query):
 
 if __name__ == "__main__":
     test_queries = [
-        "What are the KYC requirements for new customers?",
+        "What are the onboarding requirements for new employees?",
         "What is the weather going to be tomorrow?",
         "Tell me about quantum computing advances",
     ]

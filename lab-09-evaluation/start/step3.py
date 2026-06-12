@@ -65,7 +65,7 @@ def generate_answer(query, chunks):
     """Generate an answer using retrieved chunks as context."""
     context = "\n\n".join(c["content"] for c in chunks)
     messages = [
-        {"role": "system", "content": "You are a banking policy assistant. "
+        {"role": "system", "content": "You are a company policy assistant. "
          "Answer questions using only the provided context."},
         {"role": "user", "content": f"Context:\n{context}\n\nQuestion: {query}"}
     ]

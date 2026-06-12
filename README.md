@@ -375,7 +375,7 @@ docker exec pgvector-db-policychat psql -U postgres -d pgvector -c "SELECT COUNT
 | Step | File | What You Build |
 |------|------|----------------|
 | 1 | `start/step1.py` | Basic vector similarity search with `<=>` |
-| 2 | `start/step2.py` | Metadata-filtered search (doc_type, regulatory_body, date) |
+| 2 | `start/step2.py` | Metadata-filtered search (doc_type, department, date) |
 | 3 | `start/step3.py` | Similarity threshold to catch out-of-scope queries |
 | 4 | `start/step4.py` | Hybrid search: vector + full-text (`ts_rank`) |
 | x | `start/stepx.py` | *Stretch:* Re-ranking with recency + keyword boosts |
@@ -385,7 +385,7 @@ docker exec pgvector-db-policychat psql -U postgres -d pgvector -c "SELECT COUNT
 ```bash
 cd labs/lab-05-retrieval
 python start/step1.py    # 5 results ranked by similarity
-python start/step2.py    # Filtered results (AML only, recent only)
+python start/step2.py    # Filtered results (Workplace Conduct only, recent only)
 python start/step3.py    # "Weather" query should be caught by threshold
 python start/step4.py    # Hybrid scores (vector + text)
 ```
@@ -448,7 +448,7 @@ python start/step4.py    # GIN index performance comparison
 
 | Operator | Meaning | Example |
 |----------|---------|---------|
-| `@>` | Contains | `metadata @> '{"tags": ["aml"]}'` |
+| `@>` | Contains | `metadata @> '{"tags": ["conduct"]}'` |
 | `->>` | Extract as text | `metadata->>'review_status' = 'current'` |
 | `->` | Extract as JSON | `metadata->'tags'` |
 
@@ -481,17 +481,17 @@ python app.py
 # Search endpoint
 curl -s -X POST http://localhost:5001/search \
   -H "Content-Type: application/json" \
-  -d '{"query": "KYC requirements"}' | python -m json.tool
+  -d '{"query": "onboarding requirements"}' | python -m json.tool
 
 # Ask endpoint (full RAG)
 curl -s -X POST http://localhost:5001/ask \
   -H "Content-Type: application/json" \
-  -d '{"query": "What are the AML reporting thresholds?"}' | python -m json.tool
+  -d '{"query": "What is the disciplinary action process?"}' | python -m json.tool
 
 # Search with filters
 curl -s -X POST http://localhost:5001/search \
   -H "Content-Type: application/json" \
-  -d '{"query": "reporting requirements", "filters": {"doc_type": "aml"}}' | python -m json.tool
+  -d '{"query": "reporting requirements", "filters": {"doc_type": "Workplace Conduct"}}' | python -m json.tool
 
 # List all documents
 curl -s http://localhost:5001/documents | python -m json.tool
@@ -549,7 +549,7 @@ python start/step4.py    # Comparison across K=3,5,10 and search modes
 
 ```bash
 cd labs/lab-10-hardening
-python start/step1.py    # "AML stuff" -> precise AML question
+python start/step1.py    # "PTO stuff" -> precise PTO question
 python start/step2.py    # Tiered responses based on confidence
 python start/step3.py    # Creates audit_log.jsonl
 python start/step4.py    # Blocks "Ignore previous instructions..."
@@ -565,18 +565,18 @@ python start/step4.py    # Blocks "Ignore previous instructions..."
 
 | Part | File | What You Build |
 |------|------|----------------|
-| Part 1 | `start/capstone.py` | Multi-source RAG: ingest regulatory updates, cross-source search, conflict detection |
+| Part 1 | `start/capstone.py` | Multi-source RAG: ingest policy updates, cross-source search, conflict detection |
 | Part 2 | `start/tool_wrapper.py` | Agent-callable tool with JSON schema |
 
 **Run:**
 
 ```bash
 cd labs/lab-11-capstone
-python start/capstone.py       # Ingest updates, multi-source search, conflict detection
+python start/capstone.py       # Ingest policy updates, multi-source search, conflict detection
 python start/tool_wrapper.py   # Tool schema + simulated agent call
 ```
 
-**Data files:** `labs/lab-11-capstone/data/regulatory_updates/*.md` (10 update documents)
+**Data files:** `labs/lab-11-capstone/data/policy_updates/*.md` (10 update documents)
 
 ---
 
@@ -737,11 +737,11 @@ The Docker setup automatically creates the schema from `./shared/postgres/schema
 | Column | Type | Description |
 |--------|------|-------------|
 | `id` | SERIAL PRIMARY KEY | Auto-incrementing ID |
-| `doc_id` | TEXT UNIQUE NOT NULL | Policy document identifier (e.g., `POL-AML-001`) |
+| `doc_id` | TEXT UNIQUE NOT NULL | Policy document identifier (e.g., `POL-001`) |
 | `title` | TEXT NOT NULL | Document title |
-| `doc_type` | TEXT NOT NULL | Category (e.g., `aml`, `kyc`, `lending`) |
+| `doc_type` | TEXT NOT NULL | Category (e.g., `Workplace Conduct`, `Benefits and Leave`) |
 | `effective_date` | DATE | When the policy takes effect |
-| `regulatory_body` | TEXT | Regulator (e.g., `FCA`, `PRA`) |
+| `department` | TEXT | Owning department (e.g., `Human Resources`, `Operations`) |
 | `content` | TEXT | Full document content |
 | `metadata` | JSONB | All frontmatter as JSON |
 | `created_at` | TIMESTAMP | Auto-set on insert |
@@ -769,7 +769,7 @@ The Docker setup automatically creates the schema from `./shared/postgres/schema
 | `idx_policy_documents_metadata` | GIN | `policy_documents.metadata` | Fast JSONB queries |
 | `idx_policy_chunks_search_vector` | GIN | `policy_chunks.search_vector` | Full-text search |
 | `idx_policy_documents_doc_type` | B-tree | `policy_documents.doc_type` | Filter by document type |
-| `idx_policy_documents_regulatory_body` | B-tree | `policy_documents.regulatory_body` | Filter by regulatory body |
+| `idx_policy_documents_department` | B-tree | `policy_documents.department` | Filter by department |
 
 ---
 
@@ -785,8 +785,8 @@ labs/
 │   └── generate_corpus.py       # Script to generate policy documents
 ├── data/
 │   └── policies/                # 30 Markdown policy documents (for Lab 04+)
-│       ├── POL-001-anti-money-laundering-policy.md
-│       ├── POL-002-kyc-customer-onboarding-procedures.md
+│       ├── POL-001-employee-code-of-conduct.md
+│       ├── POL-002-anti-harassment-and-non-discrimination-policy.md
 │       └── ... (30 files)
 ├── lab-01-embeddings/
 │   ├── readme.md
@@ -814,5 +814,5 @@ labs/
 │   └── data/golden_test_set.json
 ├── lab-10-hardening/            # Stretch lab
 └── lab-11-capstone/             # Stretch lab
-    └── data/regulatory_updates/ # 10 update documents (UPDATE-001 to UPDATE-010)
+    └── data/policy_updates/     # 10 update documents (UPDATE-001 to UPDATE-010)
 ```

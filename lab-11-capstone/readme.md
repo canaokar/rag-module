@@ -4,18 +4,18 @@ In this capstone, you will extend PolicyChat to handle multiple data sources and
 
 ## The Scenario
 
-PolicyChat currently searches a single corpus of existing policy documents. But in a real compliance setting, policies are constantly being updated by regulatory bodies. Your task is to:
+PolicyChat currently searches a single corpus of existing policy documents. But in a real workplace setting, policies are constantly being updated by different departments. Your task is to:
 
-1. Ingest a new set of regulatory update documents alongside the existing policies
+1. Ingest a new set of policy update documents alongside the existing policies
 2. Build a search pipeline that queries both sources and attributes results clearly
-3. Detect conflicts between existing policies and newer regulatory updates
+3. Detect conflicts between existing policies and newer policy updates
 4. Wrap the entire pipeline as a callable tool with a standard schema
 
 ## Objectives
 - Parse and ingest markdown documents with YAML frontmatter
-- Build multi-source search across policies and regulatory updates
+- Build multi-source search across policies and policy updates
 - Generate answers with clear source attribution
-- Detect conflicts between old policies and new regulatory guidance
+- Detect conflicts between old policies and new policy guidance
 - Package RAG as a tool with a discoverable schema
 
 ---
@@ -32,12 +32,12 @@ Open `start/capstone.py` and implement the TODO sections.
 
 ### Step 1: Parse Frontmatter
 
-Implement `parse_frontmatter()` to extract YAML metadata from the markdown files in `data/regulatory_updates/`. Each file has a frontmatter block between `---` markers containing fields like doc_id, title, effective_date, regulatory_body, update_type, and affects.
+Implement `parse_frontmatter()` to extract YAML metadata from the markdown files in `data/policy_updates/`. Each file has a frontmatter block between `---` markers containing fields like doc_id, title, effective_date, department, update_type, and affects.
 
-### Step 2: Ingest Regulatory Updates
+### Step 2: Ingest Policy Updates
 
-Implement `ingest_regulatory_updates()` to:
-- Create a `regulatory_updates` table with columns for doc_id, title, effective_date, regulatory_body, update_type, content, embedding (vector 1024), and metadata (JSONB)
+Implement `ingest_policy_updates()` to:
+- Create a `policy_updates` table with columns for doc_id, title, effective_date, department, update_type, content, embedding (vector 1024), and metadata (JSONB)
 - Read each markdown file from the updates directory
 - Parse its frontmatter and body content
 - Chunk the body text
@@ -48,7 +48,7 @@ Implement `ingest_regulatory_updates()` to:
 
 Implement `multi_source_search()` to:
 - Accept an optional `sources` parameter (defaults to searching both "policies" and "updates")
-- Embed the query once and search both the policy_chunks and regulatory_updates tables
+- Embed the query once and search both the policy_chunks and policy_updates tables
 - Return results grouped by source type
 
 ### Step 4: Generate Multi-Source Answer
@@ -61,13 +61,13 @@ Implement `generate_multi_source_answer()` to:
 
 Implement `detect_conflicts()` to:
 - Send policy and update content to the LLM
-- Ask it to identify areas where regulatory updates may conflict with or supersede existing policies
+- Ask it to identify areas where policy updates may conflict with or supersede existing policies
 - Parse the response into a list of conflict descriptions
 
 ### Checkpoint
 
 Run `capstone.py` and verify that:
-- Regulatory update files are ingested successfully
+- Policy update files are ingested successfully
 - Multi-source search returns results from both policies and updates
 - The generated answer attributes information to specific sources
 - Conflict detection identifies relevant differences
@@ -114,9 +114,9 @@ This pattern -- defining a schema, implementing the function, and routing throug
 
 | Step | What You Did |
 |------|-------------|
-| Capstone Step 1 | Parsed YAML frontmatter from regulatory update documents |
-| Capstone Step 2 | Ingested regulatory updates into a new database table with embeddings |
-| Capstone Step 3 | Built multi-source search across policies and regulatory updates |
+| Capstone Step 1 | Parsed YAML frontmatter from policy update documents |
+| Capstone Step 2 | Ingested policy updates into a new database table with embeddings |
+| Capstone Step 3 | Built multi-source search across policies and policy updates |
 | Capstone Step 4 | Generated answers with clear source attribution |
 | Capstone Step 5 | Detected conflicts between existing policies and newer updates |
 | Tool Wrapper | Packaged the RAG pipeline as a callable tool with a standard schema |
@@ -124,8 +124,8 @@ This pattern -- defining a schema, implementing the function, and routing throug
 ---
 
 ## Stretch Goals
-- Add a metadata filter to search by regulatory body or effective date range
+- Add a metadata filter to search by department or effective date range
 - Implement versioning so you can track which version of a policy was current when an answer was generated
-- Build a "regulatory impact report" that shows which existing policies are affected by each new update
+- Build a "policy impact report" that shows which existing policies are affected by each new update
 - Add a second tool (e.g., "policy_compare") that takes two document IDs and returns a detailed comparison
 - Extend the tool wrapper to support streaming responses for long answers

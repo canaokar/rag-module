@@ -9,10 +9,10 @@ import requests
 OLLAMA_URL = "http://localhost:11434/api/embed"
 
 SENTENCES = [
-    "All customers must complete identity verification before account opening.",
-    "KYC procedures require valid government-issued photo identification.",
-    "The maximum loan-to-value ratio for residential mortgages is 85 percent.",
-    "Anti-money laundering checks must be performed on all new accounts.",
+    "All new employees must complete onboarding procedures before their start date.",
+    "Onboarding procedures require valid government-issued photo identification.",
+    "The maximum PTO accrual cap is 1.5 times the annual entitlement.",
+    "Anti-harassment training must be completed by all new employees.",
 ]
 
 

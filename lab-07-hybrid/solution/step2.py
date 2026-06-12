@@ -115,8 +115,8 @@ def find_by_multiple_conditions(tag=None, review_status=None):
 
 
 if __name__ == "__main__":
-    print("=== Chunks tagged 'aml' ===")
-    results = find_by_tag("aml")
+    print("=== Chunks tagged 'conduct' ===")
+    results = find_by_tag("conduct")
     print(f"Found {len(results)} chunks")
     for r in results[:3]:
         print(f"  [{r['id']}] {r['heading']} -- tags: {r['tags']}")

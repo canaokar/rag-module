@@ -20,32 +20,32 @@ SAMPLE_CHUNKS = [
     {
         "document_id": "POL-001",
         "chunk_index": 0,
-        "content": "All customers must complete identity verification before account opening.",
-        "heading": "Customer Due Diligence",
+        "content": "All new employees must complete onboarding verification before their start date.",
+        "heading": "Employee Onboarding",
     },
     {
         "document_id": "POL-001",
         "chunk_index": 1,
-        "content": "KYC procedures require valid government-issued photo identification.",
-        "heading": "Customer Due Diligence",
+        "content": "Onboarding procedures require valid government-issued photo identification.",
+        "heading": "Employee Onboarding",
     },
     {
         "document_id": "POL-002",
         "chunk_index": 0,
-        "content": "The maximum loan-to-value ratio for residential mortgages is 85 percent.",
-        "heading": "Mortgage Lending",
+        "content": "The maximum PTO accrual cap is 1.5 times the annual entitlement.",
+        "heading": "Benefits and Leave",
     },
     {
         "document_id": "POL-002",
         "chunk_index": 1,
-        "content": "Anti-money laundering checks must be performed on all new accounts.",
-        "heading": "AML Compliance",
+        "content": "Anti-harassment training must be completed by all new employees within 30 days.",
+        "heading": "Workplace Conduct",
     },
     {
         "document_id": "POL-003",
         "chunk_index": 0,
-        "content": "Suspicious activity reports must be filed with the NCA within 14 days.",
-        "heading": "Suspicious Activity Reporting",
+        "content": "Workplace incident reports must be filed with HR within 14 days.",
+        "heading": "Incident Reporting",
     },
 ]
 

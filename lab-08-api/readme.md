@@ -45,7 +45,7 @@ Open `start/search.py` and implement the TODO sections.
 
 ### What you are building
 - `search_policies(query, filters, top_k)`: combines vector similarity search
-  with optional metadata filters (doc_type, regulatory_body, tag, review_status).
+  with optional metadata filters (doc_type, department, tag, review_status).
 - Returns a list of dicts with content, heading, score, doc_title, and metadata.
 
 ### Checkpoint
@@ -55,7 +55,7 @@ Run the module directly to test:
 python start/search.py
 ```
 
-You should see scored search results for the KYC query.
+You should see scored search results for the onboarding query.
 
 ---
 
@@ -111,14 +111,14 @@ Test the search endpoint:
 ```
 curl -X POST http://localhost:5001/search \
   -H "Content-Type: application/json" \
-  -d '{"query": "KYC requirements"}'
+  -d '{"query": "onboarding requirements for new employees"}'
 ```
 
 Test the ask endpoint:
 ```
 curl -X POST http://localhost:5001/ask \
   -H "Content-Type: application/json" \
-  -d '{"query": "What are the AML reporting thresholds?"}'
+  -d '{"query": "What is the disciplinary action process?"}'
 ```
 
 Test the documents endpoint:

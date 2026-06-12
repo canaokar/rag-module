@@ -18,19 +18,19 @@ A RAG pipeline that works in a demo is not the same as one that works in product
 
 ## Step 1: Query Rewriting
 
-Users rarely ask perfectly-formed questions. They type things like "AML stuff" or "what about loans?" and expect useful answers. Query rewriting uses the LLM to transform these vague inputs into precise policy questions before retrieval.
+Users rarely ask perfectly-formed questions. They type things like "PTO stuff" or "what about PTO?" and expect useful answers. Query rewriting uses the LLM to transform these vague inputs into precise policy questions before retrieval.
 
 Open `start/step1.py` and implement the TODO sections.
 
 ### What you are building
-- `rewrite_query()`: Sends the user query to the LLM with a system prompt that instructs it to rewrite the query as a specific banking policy question. Returns a JSON object with the rewritten query and an explanation. If the query is too vague to rewrite, returns null for the rewritten field.
+- `rewrite_query()`: Sends the user query to the LLM with a system prompt that instructs it to rewrite the query as a specific company policy question. Returns a JSON object with the rewritten query and an explanation. If the query is too vague to rewrite, returns null for the rewritten field.
 
 ### Checkpoint
 Run the script and verify that:
-- "what about loans?" becomes a specific lending policy question
-- "AML stuff" becomes a question about anti-money laundering procedures
+- "what about PTO?" becomes a specific paid time off policy question
+- "PTO stuff" becomes a question about paid time off procedures
 - "can I do that?" is flagged as too vague to rewrite
-- "tell me about customer checks" becomes a KYC-related question
+- "tell me about employee onboarding" becomes an onboarding-related question
 
 ---
 
@@ -45,7 +45,7 @@ Open `start/step2.py` and implement the TODO sections.
 - `generate_tiered_response()`: Generates different types of responses based on confidence level. High confidence gets a full answer. Medium gets an answer with a caveat. Low gets a safe fallback message.
 
 ### Checkpoint
-Run the script with the test queries. Verify that in-domain queries (KYC requirements, suspicious transactions) produce higher confidence than out-of-domain queries (quantum computing). Check that the response format changes based on confidence level.
+Run the script with the test queries. Verify that in-domain queries (onboarding requirements, employee grievances) produce higher confidence than out-of-domain queries (artificial intelligence). Check that the response format changes based on confidence level.
 
 ---
 

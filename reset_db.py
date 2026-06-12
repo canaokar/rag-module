@@ -25,7 +25,7 @@ CREATE TABLE policy_documents (
     title TEXT NOT NULL,
     doc_type TEXT NOT NULL,
     effective_date DATE,
-    regulatory_body TEXT,
+    department TEXT,
     jurisdiction TEXT,
     content TEXT,
     metadata JSONB,
@@ -59,8 +59,8 @@ CREATE INDEX idx_policy_chunks_search_vector
 CREATE INDEX idx_policy_documents_doc_type
     ON policy_documents (doc_type);
 
-CREATE INDEX idx_policy_documents_regulatory_body
-    ON policy_documents (regulatory_body);
+CREATE INDEX idx_policy_documents_department
+    ON policy_documents (department);
 """
 
 conn = psycopg2.connect(**DB_CONFIG)

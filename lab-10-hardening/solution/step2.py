@@ -74,14 +74,14 @@ def generate_tiered_response(query, chunks, confidence):
     """Generate a response appropriate for the confidence level."""
     if confidence == "low":
         return ("I'm not confident I have relevant information to answer this "
-                "question. Please try rephrasing or contact the compliance "
+                "question. Please try rephrasing or contact the HR "
                 "team directly.")
 
     # Build context from retrieved chunks
     context = "\n\n".join(c["content"] for c in chunks)
 
     messages = [
-        {"role": "system", "content": "You are a banking policy assistant. "
+        {"role": "system", "content": "You are a company policy assistant. "
          "Answer questions using only the provided context. "
          "Be precise and cite specific policy details."},
         {"role": "user", "content": f"Context:\n{context}\n\nQuestion: {query}"}
@@ -102,9 +102,9 @@ def generate_tiered_response(query, chunks, confidence):
 
 if __name__ == "__main__":
     test_queries = [
-        "What are the KYC verification requirements for new customers?",
-        "How does quantum computing affect banking policy?",
-        "What is the process for reporting suspicious transactions?",
+        "What are the onboarding requirements for new employees?",
+        "How does artificial intelligence affect company policy?",
+        "What is the process for filing an employee grievance?",
     ]
 
     print("Tiered Response Test\n")

@@ -126,7 +126,7 @@ def hybrid_filtered_search(query, top_k=10, tag=None, review_status=None, doc_ty
 
 
 if __name__ == "__main__":
-    query = "loan approval process"
+    query = "employee benefits enrollment process"
 
     print(f"Query: {query}\n")
 
@@ -136,8 +136,8 @@ if __name__ == "__main__":
     for r in results_all[:5]:
         print(f"  [{r['score']:.4f}] {r['heading']} | tags={r.get('tags')} | status={r.get('review_status')}")
 
-    print("\n=== Filtered: tag='lending' AND review_status='current' ===")
-    results_filtered = hybrid_filtered_search(query, top_k=10, tag="lending", review_status="current")
+    print("\n=== Filtered: tag='benefits' AND review_status='current' ===")
+    results_filtered = hybrid_filtered_search(query, top_k=10, tag="benefits", review_status="current")
     print(f"Results: {len(results_filtered)}")
     for r in results_filtered[:5]:
         print(f"  [{r['score']:.4f}] {r['heading']} | tags={r.get('tags')} | status={r.get('review_status')}")

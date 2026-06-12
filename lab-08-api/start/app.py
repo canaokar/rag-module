@@ -23,7 +23,7 @@ def search():
     Expects JSON body:
         {
             "query": "search text",
-            "filters": {"doc_type": "AML", ...},  (optional)
+            "filters": {"doc_type": "Workplace Conduct", ...},  (optional)
             "top_k": 5  (optional, default 5)
         }
 
@@ -51,7 +51,7 @@ def ask():
     Expects JSON body:
         {
             "query": "your question",
-            "filters": {"doc_type": "AML", ...}  (optional)
+            "filters": {"doc_type": "Workplace Conduct", ...}  (optional)
         }
 
     Returns JSON:

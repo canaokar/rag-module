@@ -33,7 +33,7 @@ Open `start/step1.py` and implement the TODO sections.
 
 ### Checkpoint
 Run the script and verify that you get 5 results for the query
-"What are the KYC requirements?" with similarity scores between 0 and 1.
+"What are the onboarding requirements for new employees?" with similarity scores between 0 and 1.
 
 ```
 python start/step1.py
@@ -44,12 +44,12 @@ python start/step1.py
 ## Step 2: Metadata-Filtered Vector Search
 
 Real-world retrieval often needs to narrow results by document attributes such
-as type, regulatory body, or effective date.
+as type, department, or effective date.
 
 Open `start/step2.py` and implement the TODO sections.
 
 ### What you are building
-- A function that accepts optional filters: `doc_type`, `regulatory_body`,
+- A function that accepts optional filters: `doc_type`, `department`,
   and `effective_after`.
 - It joins `policy_chunks` with `policy_documents` and dynamically builds a
   WHERE clause using parameterized queries (never string formatting).
@@ -57,7 +57,7 @@ Open `start/step2.py` and implement the TODO sections.
 ### Checkpoint
 Run the script and confirm that:
 - Unfiltered search returns results from multiple document types.
-- Filtering by `doc_type="AML"` returns only AML documents.
+- Filtering by `doc_type="Workplace Conduct"` returns only Workplace Conduct documents.
 - Filtering by `effective_after="2024-01-01"` returns only recent documents.
 
 ```
@@ -81,7 +81,7 @@ Open `start/step3.py` and implement the TODO sections.
 
 ### Checkpoint
 Run the script and verify that:
-- "What are the KYC requirements?" returns results above the threshold.
+- "What are the onboarding requirements for new employees?" returns results above the threshold.
 - "What is the weather today?" triggers the "No confident match" message.
 
 ```

@@ -1,6 +1,6 @@
 """
-generate_corpus.py -- Generates ~30 synthetic banking policy documents as Markdown
-files with YAML frontmatter. Uses only Python standard library.
+generate_corpus.py -- Generates ~30 synthetic HR / employee-handbook policy documents
+as Markdown files with YAML frontmatter. Uses only Python standard library.
 
 Usage:
     python generate_corpus.py
@@ -24,31 +24,27 @@ OUTPUT_DIR = os.path.normpath(os.path.join(SCRIPT_DIR, "..", "data", "policies")
 # ---------------------------------------------------------------------------
 
 DOC_TYPES = [
-    "AML Policy",
-    "Lending Policy",
-    "Operational Risk Framework",
-    "Product Terms",
-    "Data Protection Policy",
-    "Compliance Procedure",
+    "Workplace Conduct",
+    "Benefits and Leave",
+    "Operations and Safety",
+    "Employment Terms",
+    "Data and Privacy",
+    "HR Compliance",
 ]
 
-REGULATORY_BODIES = ["FCA", "PRA", "EBA", "Basel Committee", "Internal Governance"]
+DEPARTMENTS = [
+    "Human Resources",
+    "Legal and Compliance",
+    "Operations",
+    "IT and Security",
+    "Executive Leadership",
+]
 
-JURISDICTIONS = ["UK", "EU", "Global"]
+APPLIES_TO = ["All Employees", "Full-Time Employees", "All Staff and Contractors"]
 
 # ---------------------------------------------------------------------------
-# Document templates -- each entry is (title, doc_type, body_builder)
-# where body_builder is a callable returning a list of (heading, paragraphs).
-# We define enough templates to cover 30 documents with variety.
+# Helpers
 # ---------------------------------------------------------------------------
-
-
-def _money(lo=1000, hi=5000000):
-    """Return a realistic GBP amount string."""
-    amount = random.randint(lo, hi)
-    if amount >= 1000000:
-        return "GBP {:,.0f}".format(amount)
-    return "GBP {:,.0f}".format(amount)
 
 
 def _days(lo=5, hi=90):
@@ -59,11 +55,8 @@ def _percent(lo=1, hi=25):
     return "{}%".format(round(random.uniform(lo, hi), 1))
 
 
-def _date_str(year_lo=2024, year_hi=2026):
-    y = random.randint(year_lo, year_hi)
-    m = random.randint(1, 12)
-    d = random.randint(1, 28)
-    return date(y, m, d).isoformat()
+def _hours(lo=1, hi=48):
+    return "{} hours".format(random.randint(lo, hi))
 
 
 def _clause(major, minor=None, sub=None):
@@ -76,78 +69,245 @@ def _clause(major, minor=None, sub=None):
 
 
 # ---------------------------------------------------------------------------
-# Section-content generators (each returns list of paragraphs)
+# Section-content generators (each returns list of (heading, paragraphs))
 # ---------------------------------------------------------------------------
 
 
-def _aml_overview():
+def _code_of_conduct():
     return [
         (
             "1. Purpose and Scope",
             [
-                "This policy establishes the framework for preventing money laundering, "
-                "terrorist financing, and proliferation financing across all business units. "
-                "It applies to all employees, contractors, and third-party agents operating "
-                "on behalf of the Bank.",
-                "The Bank is committed to complying with the Money Laundering, Terrorist "
-                "Financing and Transfer of Funds (Information on the Payer) Regulations 2017 "
-                "(as amended), the Proceeds of Crime Act 2002, and all relevant FCA and JMLSG guidance.",
+                "This policy establishes the standards of professional conduct expected "
+                "of all employees, contractors, and temporary staff. It applies to all "
+                "workplace interactions, whether in-person, remote, or at company-sponsored events.",
+                "The Company is committed to maintaining a respectful, ethical, and productive "
+                "work environment. All employees are expected to uphold the values outlined "
+                "in this policy at all times during the course of their employment.",
             ],
         ),
         (
-            "2. Customer Due Diligence",
+            "2. Professional Behaviour",
             [
-                "{c} Standard CDD must be completed before establishing a business relationship "
-                "or carrying out an occasional transaction exceeding {m}.".format(
-                    c=_clause(2, 1), m=_money(10000, 15000)
+                "{c} Employees must treat all colleagues, clients, and business partners "
+                "with dignity, respect, and fairness regardless of position or tenure.".format(
+                    c=_clause(2, 1)
                 ),
-                "{c} Enhanced Due Diligence (EDD) is required where the customer is a Politically "
-                "Exposed Person (PEP), resides in a high-risk jurisdiction, or where the transaction "
-                "profile presents elevated risk indicators.".format(c=_clause(2, 2)),
-                "{c} Simplified Due Diligence may be applied only where a documented risk assessment "
-                "demonstrates low risk, subject to ongoing monitoring. The risk assessment must be "
-                "reviewed at intervals not exceeding {d}.".format(
-                    c=_clause(2, 3), d=_days(30, 90)
+                "{c} Employees must not engage in any activity that creates a conflict of "
+                "interest with their duties. Any potential conflicts must be disclosed to "
+                "their manager and Human Resources within {d} of becoming aware.".format(
+                    c=_clause(2, 2), d=_days(3, 10)
                 ),
+                "{c} Company resources, including equipment, software, and supplies, must "
+                "be used solely for legitimate business purposes unless prior approval is "
+                "obtained from the employee's direct manager.".format(c=_clause(2, 3)),
             ],
         ),
         (
-            "3. Transaction Monitoring",
+            "3. Confidentiality",
             [
-                "{c} All transactions above {m} must be screened against internal watchlists "
-                "and the HM Treasury consolidated sanctions list within {d} of execution.".format(
-                    c=_clause(3, 1), m=_money(5000, 25000), d=_days(1, 3)
+                "{c} Employees must protect proprietary information, trade secrets, and "
+                "confidential business data. Disclosure of confidential information to "
+                "unauthorized parties is grounds for immediate disciplinary action.".format(
+                    c=_clause(3, 1)
                 ),
-                "{c} The automated monitoring system shall flag transactions that deviate by "
-                "more than {p} from the customer's established behavioural profile.".format(
-                    c=_clause(3, 2), p=_percent(15, 40)
-                ),
-                "{c} Suspicious Activity Reports (SARs) must be filed with the National Crime "
-                "Agency within {d} of detection. The MLRO must approve all SARs before submission.".format(
-                    c=_clause(3, 3), d=_days(1, 5)
-                ),
+                "{c} Confidentiality obligations continue after separation from the Company "
+                "for a minimum period of 24 months.".format(c=_clause(3, 2)),
             ],
         ),
         (
-            "4. Record Keeping",
+            "4. Compliance with Laws",
             [
-                "{c} CDD records must be retained for a minimum of 5 years from the end of the "
-                "business relationship or the date of the occasional transaction.".format(
+                "{c} All employees must comply with applicable federal, state, and local "
+                "laws and regulations in the performance of their duties.".format(
                     c=_clause(4, 1)
                 ),
-                "{c} Transaction records, including supporting documentation, must be maintained "
-                "in a retrievable format for at least 7 years.".format(c=_clause(4, 2)),
+                "{c} Any known or suspected violations of law must be reported to the "
+                "Legal and Compliance department within {d}.".format(
+                    c=_clause(4, 2), d=_days(1, 3)
+                ),
             ],
         ),
         (
-            "5. Training and Awareness",
+            "5. Violations and Consequences",
             [
-                "{c} All relevant staff must complete AML awareness training within {d} of "
-                "joining the Bank and annually thereafter.".format(
-                    c=_clause(5, 1), d=_days(15, 30)
+                "{c} Violations of this policy may result in disciplinary action up to and "
+                "including termination of employment, depending on the severity of the "
+                "violation.".format(c=_clause(5, 1)),
+                "{c} Employees who witness violations are encouraged to report them through "
+                "the appropriate channels without fear of retaliation.".format(c=_clause(5, 2)),
+            ],
+        ),
+    ]
+
+
+def _anti_harassment():
+    return [
+        (
+            "1. Policy Statement",
+            [
+                "The Company is committed to providing a workplace free from harassment, "
+                "discrimination, and retaliation. This policy applies to all employees, "
+                "applicants, contractors, interns, and visitors.",
+                "Harassment based on race, color, religion, sex, national origin, age, "
+                "disability, genetic information, sexual orientation, gender identity, or "
+                "any other protected characteristic is strictly prohibited.",
+            ],
+        ),
+        (
+            "2. Definitions",
+            [
+                "{c} Harassment includes unwelcome conduct that is based on a protected "
+                "characteristic and that creates an intimidating, hostile, or offensive "
+                "work environment.".format(c=_clause(2, 1)),
+                "{c} Sexual harassment includes unwelcome sexual advances, requests for "
+                "sexual favors, and other verbal, physical, or visual conduct of a sexual "
+                "nature.".format(c=_clause(2, 2)),
+                "{c} Retaliation means any adverse action taken against an individual for "
+                "reporting harassment, participating in an investigation, or opposing "
+                "discriminatory practices.".format(c=_clause(2, 3)),
+            ],
+        ),
+        (
+            "3. Reporting Procedures",
+            [
+                "{c} Employees who experience or witness harassment must report it to their "
+                "manager, Human Resources, or through the anonymous ethics hotline within "
+                "{d} of the incident.".format(c=_clause(3, 1), d=_days(3, 10)),
+                "{c} Managers who receive a harassment complaint must forward it to Human "
+                "Resources within {d}.".format(c=_clause(3, 2), d=_days(1, 2)),
+            ],
+        ),
+        (
+            "4. Investigation Process",
+            [
+                "{c} All complaints will be investigated promptly, thoroughly, and "
+                "impartially. Investigations must commence within {d} of the complaint "
+                "being received by Human Resources.".format(
+                    c=_clause(4, 1), d=_days(2, 5)
                 ),
-                "{c} Role-specific training on transaction monitoring, sanctions screening, and "
-                "SAR reporting must be completed by all first-line and second-line staff.".format(
+                "{c} The investigation must be completed within {d} unless circumstances "
+                "require an extension, which must be approved by the VP of Human Resources.".format(
+                    c=_clause(4, 2), d=_days(20, 45)
+                ),
+                "{c} Both the complainant and the respondent will be informed of the "
+                "outcome within {d} of the investigation's conclusion.".format(
+                    c=_clause(4, 3), d=_days(3, 5)
+                ),
+            ],
+        ),
+    ]
+
+
+def _pto_policy():
+    return [
+        (
+            "1. Purpose",
+            [
+                "This policy establishes the guidelines for Paid Time Off (PTO) accrual, "
+                "usage, and carryover for all eligible employees. PTO encompasses vacation "
+                "days, personal days, and sick leave under a unified bank.",
+            ],
+        ),
+        (
+            "2. Eligibility and Accrual",
+            [
+                "{c} Full-time employees begin accruing PTO on their first day of employment. "
+                "Part-time employees working 20 or more hours per week accrue PTO on a "
+                "pro-rata basis.".format(c=_clause(2, 1)),
+                "{c} Accrual rates are as follows: 0-2 years of service: 15 days per year; "
+                "3-5 years: 20 days per year; 6-10 years: 25 days per year; 10+ years: "
+                "30 days per year.".format(c=_clause(2, 2)),
+                "{c} The maximum PTO accrual cap is 1.5 times the annual accrual rate. "
+                "Once the cap is reached, accrual stops until PTO is used.".format(
+                    c=_clause(2, 3)
+                ),
+            ],
+        ),
+        (
+            "3. Requesting Time Off",
+            [
+                "{c} PTO requests must be submitted through the HR management system at "
+                "least {d} in advance for planned absences.".format(
+                    c=_clause(3, 1), d=_days(5, 14)
+                ),
+                "{c} Requests of 5 or more consecutive days require manager approval and "
+                "must be submitted at least {d} in advance.".format(
+                    c=_clause(3, 2), d=_days(14, 30)
+                ),
+                "{c} Unplanned absences (e.g., illness) must be reported to the employee's "
+                "manager before the start of the scheduled workday.".format(c=_clause(3, 3)),
+            ],
+        ),
+        (
+            "4. Carryover and Payout",
+            [
+                "{c} Employees may carry over up to 5 unused PTO days into the following "
+                "calendar year. Carryover days must be used by March 31.".format(
+                    c=_clause(4, 1)
+                ),
+                "{c} Upon separation, employees will be paid out for accrued but unused PTO "
+                "up to the maximum carryover amount, subject to applicable tax withholding.".format(
+                    c=_clause(4, 2)
+                ),
+            ],
+        ),
+    ]
+
+
+def _family_medical_leave():
+    return [
+        (
+            "1. Overview",
+            [
+                "This policy provides guidelines for family and medical leave in compliance "
+                "with applicable federal and state laws. It covers parental leave, medical "
+                "leave for serious health conditions, and family caregiving leave.",
+            ],
+        ),
+        (
+            "2. Eligibility",
+            [
+                "{c} Employees who have completed at least 12 months of continuous service "
+                "and worked at least 1,250 hours in the preceding 12 months are eligible "
+                "for family and medical leave.".format(c=_clause(2, 1)),
+                "{c} Eligible employees may take up to 12 weeks of unpaid, job-protected "
+                "leave in a 12-month period.".format(c=_clause(2, 2)),
+            ],
+        ),
+        (
+            "3. Qualifying Reasons",
+            [
+                "{c} Birth, adoption, or foster placement of a child.".format(c=_clause(3, 1)),
+                "{c} A serious health condition that renders the employee unable to perform "
+                "the essential functions of their position.".format(c=_clause(3, 2)),
+                "{c} Care for a spouse, child, or parent with a serious health condition.".format(
+                    c=_clause(3, 3)
+                ),
+                "{c} Qualifying exigency arising from a family member's active military "
+                "duty or call to active duty.".format(c=_clause(3, 4)),
+            ],
+        ),
+        (
+            "4. Notification and Documentation",
+            [
+                "{c} Employees must provide at least {d} notice for foreseeable leave. "
+                "For unforeseeable leave, notice must be given as soon as practicable.".format(
+                    c=_clause(4, 1), d=_days(20, 30)
+                ),
+                "{c} Medical certification from a healthcare provider must be submitted "
+                "within {d} of the leave request.".format(
+                    c=_clause(4, 2), d=_days(10, 15)
+                ),
+            ],
+        ),
+        (
+            "5. Return to Work",
+            [
+                "{c} Employees returning from medical leave must provide a fitness-for-duty "
+                "certification before resuming work.".format(c=_clause(5, 1)),
+                "{c} Employees will be restored to their original position or an equivalent "
+                "position with equivalent pay, benefits, and working conditions.".format(
                     c=_clause(5, 2)
                 ),
             ],
@@ -155,178 +315,332 @@ def _aml_overview():
     ]
 
 
-def _kyc_procedures():
+def _employee_benefits():
     return [
         (
-            "1. Introduction",
+            "1. Scope",
             [
-                "This procedure details the operational steps for conducting Know Your Customer "
-                "(KYC) checks in accordance with the Bank's AML Policy. All customer-facing "
-                "teams must follow these procedures without exception.",
+                "This document outlines the benefits available to eligible employees, "
+                "including health insurance, dental and vision coverage, life insurance, "
+                "disability coverage, and supplemental benefits.",
             ],
         ),
         (
-            "2. Identity Verification",
+            "2. Health Insurance",
             [
-                "{c} For natural persons, identity must be verified using at least one government-issued "
-                "photo identification document (passport, national identity card, or driving licence) "
-                "and one proof of address dated within the last {d}.".format(
-                    c=_clause(2, 1), d=_days(60, 90)
+                "{c} Full-time employees are eligible for health insurance coverage "
+                "beginning on the first day of the month following 30 days of employment.".format(
+                    c=_clause(2, 1)
                 ),
-                "{c} For corporate entities, the following must be obtained: certificate of "
-                "incorporation, memorandum and articles of association, register of directors "
-                "and shareholders, and evidence of registered address.".format(c=_clause(2, 2)),
-                "{c} Beneficial owners holding {p} or more of the entity must be identified "
-                "and verified to the same standard as natural persons.".format(
-                    c=_clause(2, 3), p=_percent(10, 25)
+                "{c} The Company contributes {p} of the premium cost for employee-only "
+                "coverage. Dependent coverage is available with the employee paying the "
+                "difference in premium.".format(c=_clause(2, 2), p=_percent(70, 85)),
+                "{c} Open enrollment occurs annually in November. Changes outside of open "
+                "enrollment are permitted only for qualifying life events.".format(
+                    c=_clause(2, 3)
                 ),
             ],
         ),
         (
-            "3. Risk Classification",
+            "3. Life and Disability Insurance",
             [
-                "{c} Each customer must be assigned a risk rating of Low, Medium, or High "
-                "based on the Bank's Customer Risk Assessment Matrix (CRAM).".format(
+                "{c} The Company provides basic life insurance equal to one times the "
+                "employee's annual salary, up to a maximum of $500,000.".format(
                     c=_clause(3, 1)
                 ),
-                "{c} Factors influencing the risk rating include: country of residence, "
-                "nature of business, expected transaction volume, source of funds, and PEP status.",
-                "{c} High-risk customers require approval from the Head of Compliance before "
-                "onboarding and must be reviewed every {d}.".format(
-                    c=_clause(3, 3), d=_days(60, 180)
+                "{c} Short-term disability provides {p} of base salary for up to 26 weeks. "
+                "Long-term disability provides {p2} of base salary after the short-term "
+                "period expires.".format(
+                    c=_clause(3, 2), p=_percent(60, 70), p2=_percent(50, 60)
                 ),
             ],
         ),
         (
-            "4. Ongoing Monitoring",
+            "4. Employee Assistance Program",
             [
-                "{c} Customer profiles must be reviewed at intervals determined by their risk "
-                "classification: Low -- every 36 months; Medium -- every 12 months; High -- every 6 months.".format(
+                "{c} All employees and their household members have access to the Employee "
+                "Assistance Program (EAP), which provides confidential counseling, legal "
+                "consultation, and financial planning services at no cost.".format(
                     c=_clause(4, 1)
                 ),
-                "{c} Any material change in the customer's circumstances triggers an immediate "
-                "review and potential re-classification.".format(c=_clause(4, 2)),
+                "{c} EAP services include up to 6 counseling sessions per issue per year.".format(
+                    c=_clause(4, 2)
+                ),
             ],
         ),
     ]
 
 
-def _lending_general():
+def _workplace_safety():
+    return [
+        (
+            "1. Purpose and Scope",
+            [
+                "This policy establishes requirements for maintaining a safe and healthy "
+                "workplace for all employees, contractors, and visitors. It complies with "
+                "applicable occupational safety and health regulations.",
+            ],
+        ),
+        (
+            "2. Responsibilities",
+            [
+                "{c} Management is responsible for identifying and eliminating workplace "
+                "hazards, providing appropriate safety equipment, and ensuring all employees "
+                "receive required safety training.".format(c=_clause(2, 1)),
+                "{c} Employees are responsible for following all safety procedures, using "
+                "required protective equipment, and reporting unsafe conditions to their "
+                "supervisor within {d}.".format(c=_clause(2, 2), d=_days(1, 2)),
+            ],
+        ),
+        (
+            "3. Incident Reporting",
+            [
+                "{c} All workplace injuries, illnesses, and near-miss incidents must be "
+                "reported to the employee's supervisor and the Safety Officer within "
+                "{h} of occurrence.".format(c=_clause(3, 1), h=_hours(4, 24)),
+                "{c} A written incident report must be completed within {d} using the "
+                "standard Incident Report Form.".format(c=_clause(3, 2), d=_days(1, 3)),
+                "{c} Serious incidents requiring medical treatment beyond first aid must "
+                "be reported to the Operations department immediately.".format(c=_clause(3, 3)),
+            ],
+        ),
+        (
+            "4. Safety Training",
+            [
+                "{c} All new employees must complete general safety orientation within "
+                "{d} of their start date.".format(c=_clause(4, 1), d=_days(3, 10)),
+                "{c} Role-specific safety training must be completed before employees "
+                "begin performing tasks associated with identified hazards.".format(
+                    c=_clause(4, 2)
+                ),
+                "{c} Refresher training must be completed annually for all employees in "
+                "roles with identified safety risks.".format(c=_clause(4, 3)),
+            ],
+        ),
+        (
+            "5. Emergency Procedures",
+            [
+                "{c} Emergency evacuation drills must be conducted at least twice per year "
+                "at each company facility.".format(c=_clause(5, 1)),
+                "{c} All employees must know the location of emergency exits, fire "
+                "extinguishers, and first aid kits in their work area.".format(c=_clause(5, 2)),
+            ],
+        ),
+    ]
+
+
+def _remote_work():
     return [
         (
             "1. Purpose",
             [
-                "This policy governs the origination, underwriting, and management of lending "
-                "products across the Bank's retail and commercial portfolios. It ensures that "
-                "credit risk is taken within approved risk appetite boundaries.",
+                "This policy establishes the guidelines and expectations for employees "
+                "who work remotely, whether on a full-time, part-time, or occasional basis. "
+                "It ensures consistency and accountability across remote work arrangements.",
             ],
         ),
         (
-            "2. Credit Approval Authority",
+            "2. Eligibility",
             [
-                "{c} Individual lending up to {m} may be approved by Branch Managers.".format(
-                    c=_clause(2, 1), m=_money(50000, 250000)
+                "{c} Remote work eligibility is determined by the employee's manager in "
+                "consultation with Human Resources, based on job function, performance "
+                "history, and business needs.".format(c=_clause(2, 1)),
+                "{c} Employees must have completed at least 90 days of employment before "
+                "requesting a remote work arrangement.".format(c=_clause(2, 2)),
+                "{c} Remote work arrangements must be documented using the Remote Work "
+                "Agreement form and approved by the department head.".format(c=_clause(2, 3)),
+            ],
+        ),
+        (
+            "3. Workspace Requirements",
+            [
+                "{c} Remote employees must maintain a dedicated workspace that meets "
+                "ergonomic and safety standards as outlined in the Workplace Safety Policy.".format(
+                    c=_clause(3, 1)
                 ),
-                "{c} Lending between {lo} and {hi} requires approval from the Regional "
-                "Credit Committee.".format(
-                    c=_clause(2, 2),
-                    lo=_money(250000, 500000),
-                    hi=_money(1000000, 2000000),
-                ),
-                "{c} Exposures exceeding {m} must be referred to the Group Credit Committee "
-                "with a full credit memorandum and independent risk opinion.".format(
-                    c=_clause(2, 3), m=_money(2000000, 5000000)
+                "{c} The Company will provide a one-time home office stipend of $500 for "
+                "approved full-time remote employees. Equipment must meet IT security "
+                "requirements.".format(c=_clause(3, 2)),
+            ],
+        ),
+        (
+            "4. Work Hours and Availability",
+            [
+                "{c} Remote employees must be available during core business hours of "
+                "9:00 AM to 3:00 PM in their local time zone.".format(c=_clause(4, 1)),
+                "{c} Overtime for non-exempt remote employees must be pre-approved by "
+                "their manager in accordance with the Compensation Policy.".format(
+                    c=_clause(4, 2)
                 ),
             ],
         ),
         (
-            "3. Underwriting Standards",
+            "5. Data Security",
             [
-                "{c} Debt-to-income ratio must not exceed {p} for unsecured personal loans.".format(
-                    c=_clause(3, 1), p=_percent(35, 50)
-                ),
-                "{c} Loan-to-value ratio for residential mortgages must not exceed {p} "
-                "without mortgage insurance.".format(
-                    c=_clause(3, 2), p=_percent(75, 90)
-                ),
-                "{c} Commercial lending must be supported by cashflow projections covering "
-                "the full term of the facility plus a {p} stress buffer.".format(
-                    c=_clause(3, 3), p=_percent(10, 25)
-                ),
-            ],
-        ),
-        (
-            "4. Collateral and Security",
-            [
-                "{c} Acceptable collateral includes: real property, term deposits, listed "
-                "securities (subject to a haircut of {p}), and government bonds.".format(
-                    c=_clause(4, 1), p=_percent(10, 30)
-                ),
-                "{c} Independent valuations are required for all real property collateral "
-                "exceeding {m}.".format(c=_clause(4, 2), m=_money(500000, 1000000)),
-            ],
-        ),
-        (
-            "5. Portfolio Monitoring",
-            [
-                "{c} The credit portfolio must be reviewed monthly, with concentration limits "
-                "monitored against the approved Risk Appetite Statement.".format(
+                "{c} Remote employees must follow all requirements of the Data Protection "
+                "and IT Acceptable Use policies when working outside company premises.".format(
                     c=_clause(5, 1)
                 ),
-                "{c} Early warning indicators must be reported to the Chief Risk Officer "
-                "within {d} of detection.".format(c=_clause(5, 2), d=_days(2, 5)),
+                "{c} Company data must not be stored on personal devices unless approved "
+                "by the IT and Security department.".format(c=_clause(5, 2)),
             ],
         ),
     ]
 
 
-def _oprisk_framework():
+def _compensation():
+    return [
+        (
+            "1. Purpose",
+            [
+                "This policy outlines the Company's approach to employee compensation, "
+                "including base salary, salary adjustments, pay grades, and pay equity. "
+                "It applies to all regular full-time and part-time employees.",
+            ],
+        ),
+        (
+            "2. Pay Structure",
+            [
+                "{c} The Company maintains a structured pay grade system with defined "
+                "salary ranges for each grade. Each position is assigned to a pay grade "
+                "based on job evaluation and market data.".format(c=_clause(2, 1)),
+                "{c} Starting salaries are determined based on the candidate's experience, "
+                "qualifications, and the position's pay range. Starting salary must fall "
+                "within the first quartile of the assigned pay grade unless an exception "
+                "is approved by the VP of Human Resources.".format(c=_clause(2, 2)),
+            ],
+        ),
+        (
+            "3. Salary Reviews",
+            [
+                "{c} Annual salary reviews are conducted in conjunction with the performance "
+                "review cycle. Merit increases are based on individual performance ratings "
+                "and available budget.".format(c=_clause(3, 1)),
+                "{c} Market adjustments may be made outside the annual cycle when data "
+                "indicates a position's compensation is below {p} of the market median.".format(
+                    c=_clause(3, 2), p=_percent(80, 90)
+                ),
+            ],
+        ),
+        (
+            "4. Overtime",
+            [
+                "{c} Non-exempt employees are entitled to overtime pay at 1.5 times their "
+                "regular hourly rate for hours worked in excess of 40 hours per workweek.".format(
+                    c=_clause(4, 1)
+                ),
+                "{c} All overtime must be pre-approved by the employee's direct supervisor. "
+                "Unauthorized overtime may result in disciplinary action.".format(
+                    c=_clause(4, 2)
+                ),
+            ],
+        ),
+    ]
+
+
+def _onboarding():
+    return [
+        (
+            "1. Introduction",
+            [
+                "This procedure details the steps for onboarding new employees from "
+                "offer acceptance through the end of their probationary period. All "
+                "departments must follow these procedures to ensure a consistent and "
+                "compliant onboarding experience.",
+            ],
+        ),
+        (
+            "2. Pre-Start Requirements",
+            [
+                "{c} The hiring manager must submit the New Hire Request form to Human "
+                "Resources at least {d} before the employee's start date.".format(
+                    c=_clause(2, 1), d=_days(10, 15)
+                ),
+                "{c} Background checks, including employment verification and criminal "
+                "history screening, must be completed and cleared before the employee's "
+                "first day.".format(c=_clause(2, 2)),
+                "{c} IT must provision all required equipment, accounts, and access "
+                "credentials at least {d} before the start date.".format(
+                    c=_clause(2, 3), d=_days(2, 5)
+                ),
+            ],
+        ),
+        (
+            "3. First Day Orientation",
+            [
+                "{c} New employees must attend an orientation session conducted by Human "
+                "Resources, covering company history, values, organizational structure, "
+                "and key policies.".format(c=_clause(3, 1)),
+                "{c} The following documents must be completed on the first day: tax "
+                "withholding forms, benefits enrollment forms, emergency contact information, "
+                "employee handbook acknowledgment, and confidentiality agreement.".format(
+                    c=_clause(3, 2)
+                ),
+            ],
+        ),
+        (
+            "4. Probationary Period",
+            [
+                "{c} All new employees are subject to a 90-day probationary period. During "
+                "this period, the employee's manager must conduct check-in meetings at "
+                "30, 60, and 90 days.".format(c=_clause(4, 1)),
+                "{c} A formal evaluation must be completed at the end of the probationary "
+                "period to confirm continued employment.".format(c=_clause(4, 2)),
+            ],
+        ),
+    ]
+
+
+def _performance_management():
     return [
         (
             "1. Framework Overview",
             [
-                "This framework establishes the Bank's approach to identifying, assessing, "
-                "monitoring, and mitigating operational risk. It aligns with Basel Committee "
-                "principles and PRA supervisory expectations.",
-                "Operational risk is defined as the risk of loss resulting from inadequate or "
-                "failed internal processes, people, systems, or from external events.",
+                "This framework establishes the Company's approach to performance management, "
+                "including goal setting, ongoing feedback, formal reviews, and performance "
+                "improvement plans. It applies to all regular employees.",
             ],
         ),
         (
-            "2. Risk Identification",
+            "2. Goal Setting",
             [
-                "{c} All business units must maintain a Risk and Control Self-Assessment (RCSA) "
-                "updated at least quarterly.".format(c=_clause(2, 1)),
-                "{c} Loss events exceeding {m} must be reported to the Operational Risk "
-                "function within {d}.".format(
-                    c=_clause(2, 2), m=_money(5000, 50000), d=_days(1, 3)
+                "{c} All employees must have documented performance goals established "
+                "within {d} of the start of each fiscal year or within {d2} of their "
+                "hire date.".format(
+                    c=_clause(2, 1), d=_days(20, 30), d2=_days(30, 45)
                 ),
-                "{c} Near-miss events with a potential impact above {m} must also be recorded "
-                "in the loss event database.".format(
-                    c=_clause(2, 3), m=_money(10000, 100000)
+                "{c} Goals must be specific, measurable, achievable, relevant, and "
+                "time-bound (SMART). Each employee should have 3 to 5 goals.".format(
+                    c=_clause(2, 2)
                 ),
             ],
         ),
         (
-            "3. Key Risk Indicators",
+            "3. Performance Reviews",
             [
-                "{c} Each business unit must define and monitor at least 5 Key Risk Indicators "
-                "(KRIs) relevant to their operational profile.".format(c=_clause(3, 1)),
-                "{c} KRI breaches must be escalated to the Head of Operational Risk within {d} "
-                "and reported to the Risk Committee at its next scheduled meeting.".format(
-                    c=_clause(3, 2), d=_days(1, 3)
+                "{c} Formal performance reviews are conducted annually. Mid-year check-ins "
+                "are encouraged but not mandatory.".format(c=_clause(3, 1)),
+                "{c} Performance is rated on a 5-point scale: Exceptional, Exceeds "
+                "Expectations, Meets Expectations, Needs Improvement, and Unsatisfactory.".format(
+                    c=_clause(3, 2)
                 ),
+                "{c} Completed reviews must be submitted to Human Resources within {d} "
+                "of the review meeting.".format(c=_clause(3, 3), d=_days(5, 10)),
             ],
         ),
         (
-            "4. Business Continuity",
+            "4. Performance Improvement Plans",
             [
-                "{c} Critical business processes must have documented Business Continuity Plans "
-                "(BCPs) tested at least annually.".format(c=_clause(4, 1)),
-                "{c} Recovery Time Objectives (RTOs) for critical systems must not exceed "
-                "{d}.".format(c=_clause(4, 2), d=_days(1, 5)),
-                "{c} Disaster recovery tests must be conducted at least twice per year with "
-                "results reported to the Board Risk Committee.".format(c=_clause(4, 3)),
+                "{c} Employees rated Needs Improvement or Unsatisfactory must be placed on "
+                "a Performance Improvement Plan (PIP) within {d} of the review.".format(
+                    c=_clause(4, 1), d=_days(10, 15)
+                ),
+                "{c} PIPs must include specific objectives, support resources, a timeline "
+                "of 30 to 90 days, and consequences of not meeting expectations.".format(
+                    c=_clause(4, 2)
+                ),
+                "{c} Progress under the PIP must be reviewed at least bi-weekly by the "
+                "employee's manager.".format(c=_clause(4, 3)),
             ],
         ),
     ]
@@ -337,594 +651,83 @@ def _data_protection():
         (
             "1. Scope and Legal Basis",
             [
-                "This policy sets out the Bank's obligations under the UK General Data "
-                "Protection Regulation (UK GDPR) and the Data Protection Act 2018. It applies "
-                "to all processing of personal data by or on behalf of the Bank.",
-                "The Bank acts as a data controller for customer and employee personal data "
-                "and as a data processor where it processes data on behalf of third parties "
-                "under contractual arrangements.",
+                "This policy establishes the Company's requirements for protecting personal "
+                "data of employees, applicants, customers, and business contacts. It ensures "
+                "compliance with applicable data protection and privacy laws.",
+                "The Company acts as a data controller for employee and applicant personal "
+                "data and must process such data lawfully, fairly, and transparently.",
             ],
         ),
         (
             "2. Data Processing Principles",
             [
-                "{c} Personal data must be processed lawfully, fairly, and transparently. "
-                "A valid lawful basis must be identified and documented before processing begins.".format(
-                    c=_clause(2, 1)
-                ),
-                "{c} Data must be collected for specified, explicit, and legitimate purposes "
-                "and not further processed in a manner incompatible with those purposes.".format(
+                "{c} Personal data must be collected for specified, explicit, and legitimate "
+                "purposes and not further processed in a manner incompatible with those "
+                "purposes.".format(c=_clause(2, 1)),
+                "{c} Data minimization: only personal data that is adequate, relevant, and "
+                "limited to what is necessary for the stated purpose may be collected.".format(
                     c=_clause(2, 2)
                 ),
-                "{c} Data minimisation: only personal data that is adequate, relevant, and "
-                "limited to what is necessary for the stated purpose may be collected.".format(
-                    c=_clause(2, 3)
-                ),
+                "{c} Personal data must be kept accurate and up to date. Employees are "
+                "responsible for notifying Human Resources of changes to their personal "
+                "information within {d}.".format(c=_clause(2, 3), d=_days(5, 15)),
             ],
         ),
         (
-            "3. Data Subject Rights",
+            "3. Employee Data Rights",
             [
-                "{c} Subject Access Requests must be fulfilled within {d} of receipt. "
-                "The DPO must be consulted for complex or sensitive requests.".format(
+                "{c} Employees have the right to access their personal data held by the "
+                "Company. Access requests must be fulfilled within {d} of receipt.".format(
                     c=_clause(3, 1), d=_days(20, 30)
                 ),
-                "{c} The right to erasure must be facilitated unless processing is required "
-                "for compliance with a legal obligation or the establishment, exercise, or "
-                "defence of legal claims.".format(c=_clause(3, 2)),
+                "{c} Employees may request correction of inaccurate personal data or "
+                "deletion of data that is no longer necessary for the purpose for which "
+                "it was collected.".format(c=_clause(3, 2)),
             ],
         ),
         (
             "4. Data Breach Management",
             [
-                "{c} Any suspected personal data breach must be reported to the DPO within "
-                "{d} of discovery.".format(c=_clause(4, 1), d=_days(1, 2)),
-                "{c} Breaches likely to result in a risk to the rights and freedoms of "
-                "individuals must be notified to the ICO within 72 hours.".format(
-                    c=_clause(4, 2)
+                "{c} Any suspected personal data breach must be reported to the IT and "
+                "Security department within {h} of discovery.".format(
+                    c=_clause(4, 1), h=_hours(4, 24)
                 ),
-                "{c} Affected data subjects must be notified without undue delay where the "
-                "breach is likely to result in a high risk to their rights and freedoms.".format(
+                "{c} The IT and Security department must assess the breach and determine "
+                "notification requirements within {d}.".format(
+                    c=_clause(4, 2), d=_days(1, 3)
+                ),
+                "{c} Affected individuals must be notified without undue delay where the "
+                "breach is likely to result in a significant risk to their rights.".format(
                     c=_clause(4, 3)
                 ),
             ],
         ),
-        (
-            "5. International Transfers",
-            [
-                "{c} Personal data must not be transferred outside the UK unless adequate "
-                "safeguards are in place, such as Standard Contractual Clauses approved by "
-                "the ICO or a binding adequacy decision.".format(c=_clause(5, 1)),
-                "{c} All international transfers must be recorded in the Bank's Record of "
-                "Processing Activities (ROPA).".format(c=_clause(5, 2)),
-            ],
-        ),
     ]
 
 
-def _product_terms():
-    return [
-        (
-            "1. General Terms",
-            [
-                "These terms and conditions govern the provision of banking products and "
-                "services by the Bank to eligible customers. By opening an account or "
-                "applying for a product, the customer agrees to be bound by these terms.",
-            ],
-        ),
-        (
-            "2. Account Opening",
-            [
-                "{c} Accounts may be opened by individuals aged 18 or over who are resident "
-                "in the United Kingdom and who satisfy the Bank's identification requirements.".format(
-                    c=_clause(2, 1)
-                ),
-                "{c} A minimum initial deposit of {m} is required for premium current accounts. "
-                "Standard accounts have no minimum deposit requirement.".format(
-                    c=_clause(2, 2), m=_money(1000, 5000)
-                ),
-            ],
-        ),
-        (
-            "3. Interest and Charges",
-            [
-                "{c} The annual interest rate on savings accounts is variable and currently "
-                "set at {p}. The Bank will provide at least {d} notice of any rate change.".format(
-                    c=_clause(3, 1), p=_percent(1, 5), d=_days(14, 30)
-                ),
-                "{c} Overdraft interest is charged at {p} per annum (variable). An arranged "
-                "overdraft limit of up to {m} is available subject to credit assessment.".format(
-                    c=_clause(3, 2), p=_percent(15, 25), m=_money(1000, 10000)
-                ),
-                "{c} Returned item fees of {m} will be charged for each payment rejected "
-                "due to insufficient funds.".format(
-                    c=_clause(3, 3), m=_money(5, 35)
-                ),
-            ],
-        ),
-        (
-            "4. Closing an Account",
-            [
-                "{c} Either party may close the account by providing at least {d} written "
-                "notice. The Bank reserves the right to close an account immediately where "
-                "fraud or financial crime is suspected.".format(
-                    c=_clause(4, 1), d=_days(14, 30)
-                ),
-            ],
-        ),
-    ]
-
-
-def _compliance_procedure():
-    return [
-        (
-            "1. Purpose",
-            [
-                "This procedure establishes the process for identifying, escalating, and "
-                "resolving compliance breaches and regulatory obligations. It supports the "
-                "Bank's Compliance Policy and applies to all business areas.",
-            ],
-        ),
-        (
-            "2. Regulatory Horizon Scanning",
-            [
-                "{c} The Compliance team must conduct horizon scanning at least monthly to "
-                "identify new or amended regulatory requirements applicable to the Bank.".format(
-                    c=_clause(2, 1)
-                ),
-                "{c} Identified changes must be assessed for impact within {d} and assigned "
-                "to a responsible owner.".format(c=_clause(2, 2), d=_days(10, 20)),
-            ],
-        ),
-        (
-            "3. Breach Reporting",
-            [
-                "{c} All compliance breaches, however minor, must be reported through the "
-                "Compliance Incident Management System within {d} of discovery.".format(
-                    c=_clause(3, 1), d=_days(1, 3)
-                ),
-                "{c} Material breaches with a financial impact exceeding {m} or regulatory "
-                "notification obligations must be escalated to the Chief Compliance Officer "
-                "immediately.".format(c=_clause(3, 2), m=_money(50000, 500000)),
-                "{c} Root cause analysis must be completed within {d} and remediation actions "
-                "documented in the breach register.".format(
-                    c=_clause(3, 3), d=_days(15, 30)
-                ),
-            ],
-        ),
-        (
-            "4. Compliance Monitoring Programme",
-            [
-                "{c} An annual Compliance Monitoring Programme must be approved by the Board "
-                "Audit Committee and cover all material regulatory obligations.".format(
-                    c=_clause(4, 1)
-                ),
-                "{c} Monitoring reviews must be risk-based, with high-risk areas reviewed at "
-                "least quarterly and medium-risk areas reviewed semi-annually.".format(
-                    c=_clause(4, 2)
-                ),
-            ],
-        ),
-        (
-            "5. Regulatory Reporting",
-            [
-                "{c} All regulatory returns must be submitted by the deadline specified by "
-                "the relevant regulator. A schedule of reporting obligations must be maintained "
-                "by the Compliance team.".format(c=_clause(5, 1)),
-                "{c} Draft returns must be reviewed by a second qualified individual before "
-                "submission. Any errors identified post-submission must be corrected and "
-                "resubmitted within {d}.".format(c=_clause(5, 2), d=_days(3, 10)),
-            ],
-        ),
-    ]
-
-
-# ---------------------------------------------------------------------------
-# Extra topic variations to reach 30 documents
-# ---------------------------------------------------------------------------
-
-
-def _sanctions_screening():
-    return [
-        (
-            "1. Policy Statement",
-            [
-                "The Bank is committed to complying with all applicable sanctions regimes, "
-                "including those imposed by HM Treasury, the EU, the United Nations, and OFAC. "
-                "This policy applies to all transactions, products, and customer relationships.",
-            ],
-        ),
-        (
-            "2. Screening Requirements",
-            [
-                "{c} All new customers must be screened against the consolidated sanctions list "
-                "before account opening.".format(c=_clause(2, 1)),
-                "{c} Existing customers must be rescreened within {d} of any update to the "
-                "sanctions lists.".format(c=_clause(2, 2), d=_days(1, 3)),
-                "{c} All payment transactions exceeding {m} must be screened in real time "
-                "against sanctions lists.".format(
-                    c=_clause(2, 3), m=_money(100, 1000)
-                ),
-            ],
-        ),
-        (
-            "3. Escalation and Reporting",
-            [
-                "{c} Confirmed sanctions matches must be escalated to the MLRO within {d} "
-                "and reported to OFSI where required.".format(
-                    c=_clause(3, 1), d=_days(1, 2)
-                ),
-                "{c} False positive rates must be monitored and reported to the Compliance "
-                "Committee quarterly. The target false positive rate is below {p}.".format(
-                    c=_clause(3, 2), p=_percent(1, 5)
-                ),
-            ],
-        ),
-    ]
-
-
-def _fraud_prevention():
-    return [
-        (
-            "1. Scope",
-            [
-                "This policy covers the prevention, detection, investigation, and reporting "
-                "of fraud, including internal fraud, external fraud, cyber fraud, and "
-                "authorised push payment (APP) fraud.",
-            ],
-        ),
-        (
-            "2. Prevention Controls",
-            [
-                "{c} Multi-factor authentication must be enforced for all customer-facing "
-                "digital channels.".format(c=_clause(2, 1)),
-                "{c} Transactions exceeding {m} via online banking must trigger a "
-                "step-up authentication challenge.".format(
-                    c=_clause(2, 2), m=_money(1000, 10000)
-                ),
-                "{c} Employee access to payment systems must follow the principle of least "
-                "privilege and be recertified every {d}.".format(
-                    c=_clause(2, 3), d=_days(60, 90)
-                ),
-            ],
-        ),
-        (
-            "3. Investigation and Recovery",
-            [
-                "{c} All suspected fraud cases must be referred to the Financial Crime "
-                "Investigations Unit within {d} of detection.".format(
-                    c=_clause(3, 1), d=_days(1, 3)
-                ),
-                "{c} Recovery actions must commence within {d} of confirming fraud, "
-                "including freezing of accounts and notification to law enforcement.".format(
-                    c=_clause(3, 2), d=_days(1, 5)
-                ),
-            ],
-        ),
-    ]
-
-
-def _third_party_risk():
-    return [
-        (
-            "1. Purpose",
-            [
-                "This policy establishes the framework for managing risks arising from "
-                "the Bank's reliance on third-party service providers, including outsourced "
-                "functions and cloud service providers.",
-            ],
-        ),
-        (
-            "2. Due Diligence",
-            [
-                "{c} A risk assessment must be completed for all new third-party engagements "
-                "with an annual contract value exceeding {m}.".format(
-                    c=_clause(2, 1), m=_money(50000, 200000)
-                ),
-                "{c} Critical and important outsourcing arrangements must be approved by the "
-                "Board or a delegated committee before execution.".format(c=_clause(2, 2)),
-            ],
-        ),
-        (
-            "3. Ongoing Monitoring",
-            [
-                "{c} Service Level Agreements (SLAs) must be reviewed at least quarterly. "
-                "Persistent SLA breaches must be escalated to the Chief Operating Officer.".format(
-                    c=_clause(3, 1)
-                ),
-                "{c} An annual on-site or virtual assessment must be conducted for all "
-                "critical third parties.".format(c=_clause(3, 2)),
-            ],
-        ),
-        (
-            "4. Exit Planning",
-            [
-                "{c} An exit strategy must be documented for all critical outsourcing "
-                "arrangements, including a maximum transition period of {d}.".format(
-                    c=_clause(4, 1), d=_days(60, 180)
-                ),
-            ],
-        ),
-    ]
-
-
-def _model_risk():
-    return [
-        (
-            "1. Framework Scope",
-            [
-                "This framework governs the development, validation, implementation, and "
-                "ongoing monitoring of quantitative models used across the Bank, including "
-                "credit scoring, market risk, and operational risk models.",
-            ],
-        ),
-        (
-            "2. Model Development",
-            [
-                "{c} All new models must be developed in accordance with the Bank's Model "
-                "Development Standards and approved by the Model Risk Committee.".format(
-                    c=_clause(2, 1)
-                ),
-                "{c} Development documentation must include: model purpose, methodology, "
-                "data sources, assumptions, limitations, and performance benchmarks.".format(
-                    c=_clause(2, 2)
-                ),
-            ],
-        ),
-        (
-            "3. Independent Validation",
-            [
-                "{c} All models must undergo independent validation before deployment. "
-                "Validation must be performed by a team separate from development.".format(
-                    c=_clause(3, 1)
-                ),
-                "{c} Material models must be revalidated at least annually or when "
-                "performance deteriorates beyond the threshold of {p}.".format(
-                    c=_clause(3, 2), p=_percent(5, 15)
-                ),
-            ],
-        ),
-        (
-            "4. Model Inventory",
-            [
-                "{c} A central model inventory must be maintained, recording model owner, "
-                "validation status, materiality tier, and next review date.".format(
-                    c=_clause(4, 1)
-                ),
-            ],
-        ),
-    ]
-
-
-def _capital_adequacy():
-    return [
-        (
-            "1. Regulatory Context",
-            [
-                "This policy outlines the Bank's approach to maintaining adequate capital "
-                "in accordance with CRD V/CRR II requirements and PRA Pillar 2 expectations. "
-                "The Bank targets a Common Equity Tier 1 (CET1) ratio of at least {p}.".format(
-                    p=_percent(10, 14)
-                ),
-            ],
-        ),
-        (
-            "2. Capital Planning",
-            [
-                "{c} The Internal Capital Adequacy Assessment Process (ICAAP) must be "
-                "updated at least annually and approved by the Board.".format(
-                    c=_clause(2, 1)
-                ),
-                "{c} Stress testing must be conducted under at least three scenarios: "
-                "baseline, adverse, and severely adverse.".format(c=_clause(2, 2)),
-                "{c} Capital buffers must be maintained above regulatory minimums by at "
-                "least {p} to absorb unexpected losses.".format(
-                    c=_clause(2, 3), p=_percent(1, 3)
-                ),
-            ],
-        ),
-        (
-            "3. Capital Allocation",
-            [
-                "{c} Risk-weighted assets must be allocated to business units for performance "
-                "measurement using the Bank's internal economic capital model.".format(
-                    c=_clause(3, 1)
-                ),
-                "{c} New product launches with estimated RWA impact exceeding {m} require "
-                "Capital Committee approval.".format(
-                    c=_clause(3, 2), m=_money(1000000, 5000000)
-                ),
-            ],
-        ),
-    ]
-
-
-def _conduct_risk():
-    return [
-        (
-            "1. Policy Objective",
-            [
-                "This policy sets out the Bank's expectations for conduct risk management, "
-                "ensuring that the Bank delivers fair outcomes for customers, maintains "
-                "market integrity, and promotes effective competition.",
-            ],
-        ),
-        (
-            "2. Conduct Standards",
-            [
-                "{c} All staff must act with integrity, due skill, care, and diligence "
-                "in accordance with the FCA's Conduct Rules.".format(c=_clause(2, 1)),
-                "{c} Product design must consider the needs and characteristics of the "
-                "target market and potential for customer harm.".format(c=_clause(2, 2)),
-                "{c} Remuneration structures must not incentivise behaviours that could "
-                "lead to poor customer outcomes.".format(c=_clause(2, 3)),
-            ],
-        ),
-        (
-            "3. Complaints Handling",
-            [
-                "{c} Customer complaints must be acknowledged within {d} and resolved "
-                "within {d2}.".format(
-                    c=_clause(3, 1), d=_days(1, 3), d2=_days(15, 56)
-                ),
-                "{c} Trends in complaints must be analysed quarterly and reported to the "
-                "Conduct Risk Committee.".format(c=_clause(3, 2)),
-            ],
-        ),
-    ]
-
-
-def _it_security():
-    return [
-        (
-            "1. Purpose and Scope",
-            [
-                "This policy establishes the information security requirements for all "
-                "Bank systems, networks, and data. It applies to all employees, contractors, "
-                "and third parties with access to Bank information assets.",
-            ],
-        ),
-        (
-            "2. Access Management",
-            [
-                "{c} Access to production systems must be granted on a least-privilege basis "
-                "and reviewed every {d}.".format(c=_clause(2, 1), d=_days(30, 90)),
-                "{c} Privileged access accounts must use multi-factor authentication and "
-                "session recording. Maximum session duration is {d}.".format(
-                    c=_clause(2, 2), d=_days(1, 1)
-                ),
-                "{c} User accounts must be disabled within {d} of an employee's departure "
-                "or role change that removes the access requirement.".format(
-                    c=_clause(2, 3), d=_days(1, 3)
-                ),
-            ],
-        ),
-        (
-            "3. Vulnerability Management",
-            [
-                "{c} Critical vulnerabilities must be patched within {d} of disclosure. "
-                "High-severity vulnerabilities must be patched within {d2}.".format(
-                    c=_clause(3, 1), d=_days(5, 14), d2=_days(15, 30)
-                ),
-                "{c} Penetration tests must be conducted annually for all externally "
-                "facing applications and after significant changes.".format(
-                    c=_clause(3, 2)
-                ),
-            ],
-        ),
-        (
-            "4. Incident Response",
-            [
-                "{c} Security incidents must be reported to the CISO within {d} of "
-                "detection.".format(c=_clause(4, 1), d=_days(1, 2)),
-                "{c} A post-incident review must be completed within {d} of incident "
-                "closure, with lessons learned shared across the organisation.".format(
-                    c=_clause(4, 2), d=_days(10, 20)
-                ),
-            ],
-        ),
-    ]
-
-
-def _liquidity_risk():
-    return [
-        (
-            "1. Framework Overview",
-            [
-                "This framework establishes the Bank's approach to liquidity risk management "
-                "in compliance with CRR II Liquidity Coverage Ratio (LCR) and Net Stable "
-                "Funding Ratio (NSFR) requirements.",
-            ],
-        ),
-        (
-            "2. Liquidity Buffers",
-            [
-                "{c} The Bank must maintain an LCR of at least {p} at all times, with an "
-                "internal target of {p2}.".format(
-                    c=_clause(2, 1),
-                    p=_percent(100, 100),
-                    p2=_percent(110, 130),
-                ),
-                "{c} High Quality Liquid Assets (HQLA) must comprise at least {p} Level 1 "
-                "assets.".format(c=_clause(2, 2), p=_percent(60, 80)),
-            ],
-        ),
-        (
-            "3. Stress Testing",
-            [
-                "{c} Liquidity stress tests must be conducted monthly under idiosyncratic, "
-                "market-wide, and combined scenarios.".format(c=_clause(3, 1)),
-                "{c} The survival horizon under the combined stress scenario must exceed "
-                "{d}.".format(c=_clause(3, 2), d=_days(30, 90)),
-            ],
-        ),
-        (
-            "4. Contingency Funding Plan",
-            [
-                "{c} The Contingency Funding Plan must be reviewed and approved by ALCO "
-                "at least annually and tested at least semi-annually.".format(
-                    c=_clause(4, 1)
-                ),
-            ],
-        ),
-    ]
-
-
-def _whistleblowing():
-    return [
-        (
-            "1. Policy Statement",
-            [
-                "The Bank is committed to maintaining an open culture where employees and "
-                "stakeholders can raise concerns about wrongdoing without fear of retaliation. "
-                "This policy complies with the Public Interest Disclosure Act 1998.",
-            ],
-        ),
-        (
-            "2. Reporting Channels",
-            [
-                "{c} Concerns may be raised through the confidential whistleblowing hotline, "
-                "the online reporting portal, or directly with the Whistleblowing Champion.".format(
-                    c=_clause(2, 1)
-                ),
-                "{c} Anonymous reports will be accepted and investigated to the extent possible "
-                "given the information provided.".format(c=_clause(2, 2)),
-            ],
-        ),
-        (
-            "3. Investigation Process",
-            [
-                "{c} An initial assessment must be completed within {d} of receipt. "
-                "The reporter must be notified of the outcome within {d2}.".format(
-                    c=_clause(3, 1), d=_days(5, 10), d2=_days(30, 60)
-                ),
-                "{c} Investigations must be conducted by individuals independent of the "
-                "area under investigation.".format(c=_clause(3, 2)),
-            ],
-        ),
-    ]
-
-
-def _record_management():
+def _records_retention():
     return [
         (
             "1. Scope",
             [
                 "This policy governs the creation, storage, retention, and disposal of "
-                "all Bank records, whether physical or electronic. It ensures compliance "
+                "all Company records, whether physical or electronic. It ensures compliance "
                 "with legal, regulatory, and business requirements.",
             ],
         ),
         (
             "2. Retention Periods",
             [
-                "{c} Customer account records must be retained for a minimum of 7 years "
-                "from account closure.".format(c=_clause(2, 1)),
-                "{c} AML and KYC records must be retained for at least 5 years from the "
-                "end of the business relationship.".format(c=_clause(2, 2)),
-                "{c} Board and committee minutes must be retained permanently.".format(
+                "{c} Employee personnel files must be retained for a minimum of 7 years "
+                "from the date of separation.".format(c=_clause(2, 1)),
+                "{c} Payroll and tax records must be retained for at least 7 years from "
+                "the date of the relevant tax filing.".format(c=_clause(2, 2)),
+                "{c} Recruitment records for non-hired candidates must be retained for "
+                "at least 2 years from the date of the hiring decision.".format(
                     c=_clause(2, 3)
                 ),
+                "{c} Training records must be retained for the duration of employment "
+                "plus 3 years.".format(c=_clause(2, 4)),
             ],
         ),
         (
@@ -943,52 +746,996 @@ def _record_management():
     ]
 
 
+def _it_acceptable_use():
+    return [
+        (
+            "1. Purpose and Scope",
+            [
+                "This policy establishes the requirements for acceptable use of Company "
+                "information systems, networks, devices, and data. It applies to all "
+                "employees, contractors, and third parties with access to Company "
+                "technology resources.",
+            ],
+        ),
+        (
+            "2. Acceptable Use",
+            [
+                "{c} Company technology resources are provided for business purposes. "
+                "Limited personal use is permitted provided it does not interfere with "
+                "job performance or violate any Company policy.".format(c=_clause(2, 1)),
+                "{c} Employees must not install unauthorized software on Company devices "
+                "without approval from the IT and Security department.".format(c=_clause(2, 2)),
+                "{c} Employees must not attempt to bypass security controls, access "
+                "unauthorized systems, or share login credentials.".format(c=_clause(2, 3)),
+            ],
+        ),
+        (
+            "3. Password and Access Management",
+            [
+                "{c} Passwords must be at least 12 characters long and include a mix of "
+                "upper and lowercase letters, numbers, and special characters.".format(
+                    c=_clause(3, 1)
+                ),
+                "{c} Passwords must be changed every {d} and must not be reused within "
+                "the last 10 password cycles.".format(c=_clause(3, 2), d=_days(60, 90)),
+                "{c} Multi-factor authentication must be enabled for all remote access "
+                "and for systems containing sensitive data.".format(c=_clause(3, 3)),
+            ],
+        ),
+        (
+            "4. Monitoring",
+            [
+                "{c} The Company reserves the right to monitor all use of Company "
+                "technology resources, including email, internet activity, and file "
+                "access, in accordance with applicable law.".format(c=_clause(4, 1)),
+                "{c} Employees should have no expectation of privacy when using Company "
+                "technology resources.".format(c=_clause(4, 2)),
+            ],
+        ),
+        (
+            "5. Incident Reporting",
+            [
+                "{c} Security incidents, including suspected malware, phishing attempts, "
+                "and unauthorized access, must be reported to the IT and Security "
+                "department within {h}.".format(c=_clause(5, 1), h=_hours(1, 4)),
+            ],
+        ),
+    ]
+
+
+def _social_media():
+    return [
+        (
+            "1. Purpose",
+            [
+                "This policy provides guidelines for employee use of social media, both "
+                "in a personal and professional capacity, to protect the Company's "
+                "reputation, confidential information, and employee privacy.",
+            ],
+        ),
+        (
+            "2. Professional Use",
+            [
+                "{c} Only authorized employees may post on behalf of the Company on social "
+                "media platforms. Authorization must be obtained from the Communications "
+                "department in writing.".format(c=_clause(2, 1)),
+                "{c} All Company social media content must be reviewed and approved before "
+                "publication.".format(c=_clause(2, 2)),
+            ],
+        ),
+        (
+            "3. Personal Use",
+            [
+                "{c} Employees must not disclose confidential Company information, trade "
+                "secrets, or proprietary data on personal social media accounts.".format(
+                    c=_clause(3, 1)
+                ),
+                "{c} Employees who identify themselves as Company employees on personal "
+                "accounts must include a disclaimer stating that views expressed are their "
+                "own and do not represent the Company.".format(c=_clause(3, 2)),
+                "{c} Personal social media use during work hours must not interfere with "
+                "job responsibilities.".format(c=_clause(3, 3)),
+            ],
+        ),
+    ]
+
+
+def _recruitment():
+    return [
+        (
+            "1. Overview",
+            [
+                "This policy establishes standards for recruiting, interviewing, and "
+                "selecting candidates to ensure a fair, consistent, and legally compliant "
+                "hiring process.",
+            ],
+        ),
+        (
+            "2. Job Posting Requirements",
+            [
+                "{c} All open positions must be posted internally for at least {d} before "
+                "external recruitment begins, unless a waiver is approved by the VP of "
+                "Human Resources.".format(c=_clause(2, 1), d=_days(3, 7)),
+                "{c} Job descriptions must include essential functions, minimum "
+                "qualifications, preferred qualifications, and the assigned pay grade.".format(
+                    c=_clause(2, 2)
+                ),
+            ],
+        ),
+        (
+            "3. Interview Process",
+            [
+                "{c} All interviewers must complete unconscious bias training before "
+                "participating in the interview process.".format(c=_clause(3, 1)),
+                "{c} A standardized interview scorecard must be used for all candidates "
+                "for the same position to ensure consistent evaluation.".format(
+                    c=_clause(3, 2)
+                ),
+                "{c} At least two interviewers must participate in each hiring decision.".format(
+                    c=_clause(3, 3)
+                ),
+            ],
+        ),
+        (
+            "4. Background Checks",
+            [
+                "{c} Background checks are required for all final candidates and must be "
+                "completed before the start date. Checks include employment verification, "
+                "education verification, and criminal history screening.".format(
+                    c=_clause(4, 1)
+                ),
+                "{c} Background check results must be reviewed by Human Resources. Adverse "
+                "findings are assessed on a case-by-case basis considering the nature of "
+                "the role and the nature of the finding.".format(c=_clause(4, 2)),
+            ],
+        ),
+    ]
+
+
+def _dei_policy():
+    return [
+        (
+            "1. Commitment",
+            [
+                "The Company is committed to fostering a diverse, equitable, and inclusive "
+                "workplace where all employees feel valued and empowered to contribute. "
+                "This policy applies to all aspects of employment including hiring, "
+                "promotion, compensation, training, and termination.",
+            ],
+        ),
+        (
+            "2. Diversity Goals",
+            [
+                "{c} The Company will establish and track annual diversity goals for "
+                "representation across all levels of the organization.".format(c=_clause(2, 1)),
+                "{c} Hiring managers must ensure diverse candidate slates for all open "
+                "positions. At least {p} of candidates in the final interview round should "
+                "represent underrepresented groups.".format(
+                    c=_clause(2, 2), p=_percent(25, 50)
+                ),
+            ],
+        ),
+        (
+            "3. Inclusive Practices",
+            [
+                "{c} All employees must complete annual DEI awareness training within "
+                "{d} of assignment.".format(c=_clause(3, 1), d=_days(20, 30)),
+                "{c} Employee Resource Groups (ERGs) are encouraged and will receive "
+                "Company support including dedicated budget and executive sponsorship.".format(
+                    c=_clause(3, 2)
+                ),
+            ],
+        ),
+        (
+            "4. Accountability",
+            [
+                "{c} DEI metrics will be reviewed quarterly by the Executive Leadership "
+                "team and included in the annual Company report.".format(c=_clause(4, 1)),
+                "{c} Managers are accountable for fostering inclusive team environments "
+                "and this will be reflected in their performance evaluations.".format(
+                    c=_clause(4, 2)
+                ),
+            ],
+        ),
+    ]
+
+
+def _grievance():
+    return [
+        (
+            "1. Purpose",
+            [
+                "This procedure provides a formal mechanism for employees to raise "
+                "concerns, complaints, or disputes related to their employment. The "
+                "Company is committed to resolving grievances fairly and promptly.",
+            ],
+        ),
+        (
+            "2. Informal Resolution",
+            [
+                "{c} Employees are encouraged to first attempt to resolve concerns "
+                "directly with the relevant party or their immediate supervisor.".format(
+                    c=_clause(2, 1)
+                ),
+                "{c} If informal resolution is not possible or appropriate, the employee "
+                "may file a formal grievance.".format(c=_clause(2, 2)),
+            ],
+        ),
+        (
+            "3. Formal Grievance Process",
+            [
+                "{c} A written grievance must be submitted to Human Resources within {d} "
+                "of the event or situation giving rise to the complaint.".format(
+                    c=_clause(3, 1), d=_days(10, 30)
+                ),
+                "{c} Human Resources will acknowledge receipt within {d} and assign an "
+                "investigator.".format(c=_clause(3, 2), d=_days(2, 5)),
+                "{c} The investigation must be completed within {d}. The employee will "
+                "be notified of the outcome in writing within {d2} of completion.".format(
+                    c=_clause(3, 3), d=_days(15, 30), d2=_days(3, 5)
+                ),
+            ],
+        ),
+        (
+            "4. Appeal",
+            [
+                "{c} Employees may appeal the outcome by submitting a written appeal to "
+                "the VP of Human Resources within {d} of receiving the decision.".format(
+                    c=_clause(4, 1), d=_days(5, 10)
+                ),
+                "{c} The appeal will be reviewed by a senior leader not involved in the "
+                "original decision. The appeal decision is final.".format(c=_clause(4, 2)),
+            ],
+        ),
+    ]
+
+
+def _whistleblower():
+    return [
+        (
+            "1. Policy Statement",
+            [
+                "The Company is committed to maintaining an open culture where employees "
+                "and stakeholders can raise concerns about wrongdoing without fear of "
+                "retaliation. This policy provides safe channels for reporting suspected "
+                "violations of law, regulation, or Company policy.",
+            ],
+        ),
+        (
+            "2. Reporting Channels",
+            [
+                "{c} Concerns may be raised through the confidential ethics hotline, "
+                "the online reporting portal, or directly with the Ethics Officer.".format(
+                    c=_clause(2, 1)
+                ),
+                "{c} Anonymous reports will be accepted and investigated to the extent "
+                "possible given the information provided.".format(c=_clause(2, 2)),
+            ],
+        ),
+        (
+            "3. Investigation Process",
+            [
+                "{c} An initial assessment must be completed within {d} of receipt. "
+                "The reporter must be notified of the outcome within {d2}.".format(
+                    c=_clause(3, 1), d=_days(5, 10), d2=_days(30, 60)
+                ),
+                "{c} Investigations must be conducted by individuals independent of the "
+                "area under investigation.".format(c=_clause(3, 2)),
+            ],
+        ),
+        (
+            "4. Non-Retaliation",
+            [
+                "{c} Retaliation against any employee who reports a concern in good faith "
+                "is strictly prohibited and will result in disciplinary action up to and "
+                "including termination.".format(c=_clause(4, 1)),
+                "{c} Employees who believe they have been retaliated against should report "
+                "the retaliation through the same channels used for the original report.".format(
+                    c=_clause(4, 2)
+                ),
+            ],
+        ),
+    ]
+
+
+def _disciplinary():
+    return [
+        (
+            "1. Purpose",
+            [
+                "This procedure establishes a fair and consistent process for addressing "
+                "employee misconduct, policy violations, and performance deficiencies. "
+                "It applies to all regular employees beyond their probationary period.",
+            ],
+        ),
+        (
+            "2. Progressive Discipline Steps",
+            [
+                "{c} Step 1 - Verbal Warning: A documented verbal warning for the first "
+                "occurrence of a minor violation. The warning must be recorded in the "
+                "employee's personnel file.".format(c=_clause(2, 1)),
+                "{c} Step 2 - Written Warning: A formal written warning for repeated "
+                "violations or a more serious first offense. The employee must acknowledge "
+                "receipt within {d}.".format(c=_clause(2, 2), d=_days(2, 5)),
+                "{c} Step 3 - Final Written Warning: Issued for continued violations "
+                "after a written warning or for serious misconduct. This warning must "
+                "specify that further violations may result in termination.".format(
+                    c=_clause(2, 3)
+                ),
+                "{c} Step 4 - Termination: Employment may be terminated following the "
+                "progressive discipline process or immediately for gross misconduct.".format(
+                    c=_clause(2, 4)
+                ),
+            ],
+        ),
+        (
+            "3. Gross Misconduct",
+            [
+                "{c} The following may constitute gross misconduct warranting immediate "
+                "termination without progressive discipline: theft, violence, harassment, "
+                "intoxication at work, falsification of records, and serious safety "
+                "violations.".format(c=_clause(3, 1)),
+                "{c} Decisions to terminate for gross misconduct must be reviewed by Human "
+                "Resources and Legal and Compliance before being communicated to the "
+                "employee.".format(c=_clause(3, 2)),
+            ],
+        ),
+    ]
+
+
+def _offboarding():
+    return [
+        (
+            "1. Purpose",
+            [
+                "This policy establishes the procedures for managing employee separations, "
+                "whether voluntary or involuntary, to ensure a smooth transition, protect "
+                "Company assets, and comply with legal requirements.",
+            ],
+        ),
+        (
+            "2. Voluntary Resignation",
+            [
+                "{c} Employees are expected to provide at least {d} written notice of "
+                "resignation. Managers and above should provide {d2} notice.".format(
+                    c=_clause(2, 1), d=_days(10, 15), d2=_days(20, 30)
+                ),
+                "{c} The resigning employee's manager must notify Human Resources within "
+                "{d} of receiving the resignation notice.".format(
+                    c=_clause(2, 2), d=_days(1, 2)
+                ),
+            ],
+        ),
+        (
+            "3. Exit Procedures",
+            [
+                "{c} An exit interview must be offered to all departing employees and "
+                "conducted by Human Resources.".format(c=_clause(3, 1)),
+                "{c} All Company property must be returned on or before the last day of "
+                "employment, including laptops, ID badges, keys, credit cards, and any "
+                "confidential documents.".format(c=_clause(3, 2)),
+                "{c} IT access must be revoked by end of business on the employee's last "
+                "day. For involuntary separations, access must be revoked immediately.".format(
+                    c=_clause(3, 3)
+                ),
+            ],
+        ),
+        (
+            "4. Final Pay",
+            [
+                "{c} Final paychecks, including accrued PTO payout, will be issued in "
+                "accordance with applicable state law, but no later than {d} after the "
+                "separation date.".format(c=_clause(4, 1), d=_days(5, 15)),
+                "{c} Benefits continuation information (COBRA or equivalent) will be "
+                "mailed to the departing employee within {d} of separation.".format(
+                    c=_clause(4, 2), d=_days(10, 14)
+                ),
+            ],
+        ),
+    ]
+
+
+def _emergency_preparedness():
+    return [
+        (
+            "1. Purpose",
+            [
+                "This plan establishes procedures for responding to workplace emergencies "
+                "including natural disasters, fires, workplace violence, and other critical "
+                "incidents. It applies to all employees and visitors at Company facilities.",
+            ],
+        ),
+        (
+            "2. Emergency Response Team",
+            [
+                "{c} Each facility must designate an Emergency Response Team (ERT) "
+                "consisting of floor wardens, first aid responders, and a site coordinator.".format(
+                    c=_clause(2, 1)
+                ),
+                "{c} ERT members must receive specialized training annually and participate "
+                "in all emergency drills.".format(c=_clause(2, 2)),
+            ],
+        ),
+        (
+            "3. Evacuation Procedures",
+            [
+                "{c} Evacuation routes must be posted in all common areas and reviewed "
+                "with employees during orientation and annual safety training.".format(
+                    c=_clause(3, 1)
+                ),
+                "{c} Employees with mobility limitations must have personalized evacuation "
+                "plans developed in coordination with the Safety Officer.".format(
+                    c=_clause(3, 2)
+                ),
+                "{c} Evacuation drills must be conducted at least twice per year with "
+                "results documented and reviewed by the Operations department.".format(
+                    c=_clause(3, 3)
+                ),
+            ],
+        ),
+        (
+            "4. Communication",
+            [
+                "{c} The Company maintains an emergency notification system to alert all "
+                "employees via text, email, and phone in the event of a critical incident.".format(
+                    c=_clause(4, 1)
+                ),
+                "{c} Employees must ensure their contact information is current in the "
+                "HR management system at all times.".format(c=_clause(4, 2)),
+            ],
+        ),
+    ]
+
+
+def _business_continuity():
+    return [
+        (
+            "1. Purpose",
+            [
+                "This policy establishes the framework for ensuring continuity of critical "
+                "business operations during and after disruptive events. It applies to all "
+                "departments and business functions.",
+            ],
+        ),
+        (
+            "2. Business Impact Analysis",
+            [
+                "{c} Each department must complete a Business Impact Analysis (BIA) "
+                "identifying critical functions, recovery priorities, and maximum "
+                "tolerable downtime.".format(c=_clause(2, 1)),
+                "{c} The BIA must be reviewed and updated at least annually or following "
+                "significant organizational changes.".format(c=_clause(2, 2)),
+            ],
+        ),
+        (
+            "3. Continuity Plans",
+            [
+                "{c} Documented Business Continuity Plans (BCPs) are required for all "
+                "functions identified as critical in the BIA.".format(c=_clause(3, 1)),
+                "{c} BCPs must include: alternate work locations, communication protocols, "
+                "key personnel and their backups, technology recovery steps, and vendor "
+                "dependencies.".format(c=_clause(3, 2)),
+                "{c} BCPs must be tested at least annually through tabletop exercises or "
+                "live simulations. Test results must be documented and shared with "
+                "Executive Leadership.".format(c=_clause(3, 3)),
+            ],
+        ),
+        (
+            "4. Recovery Objectives",
+            [
+                "{c} Recovery Time Objectives (RTOs) for critical systems must not exceed "
+                "{d}.".format(c=_clause(4, 1), d=_days(1, 5)),
+                "{c} Recovery Point Objectives (RPOs) must be defined for all critical "
+                "data and must not exceed {h}.".format(c=_clause(4, 2), h=_hours(1, 24)),
+            ],
+        ),
+    ]
+
+
+def _vendor_management():
+    return [
+        (
+            "1. Purpose",
+            [
+                "This policy establishes the framework for managing risks arising from "
+                "the Company's reliance on third-party service providers, including "
+                "outsourced functions and technology vendors.",
+            ],
+        ),
+        (
+            "2. Vendor Assessment",
+            [
+                "{c} A risk assessment must be completed for all new vendor engagements "
+                "with an annual contract value exceeding $50,000.".format(c=_clause(2, 1)),
+                "{c} Assessments must evaluate the vendor's financial stability, data "
+                "security practices, compliance with applicable regulations, and business "
+                "continuity capabilities.".format(c=_clause(2, 2)),
+            ],
+        ),
+        (
+            "3. Ongoing Monitoring",
+            [
+                "{c} Service Level Agreements (SLAs) must be reviewed at least quarterly. "
+                "Persistent SLA breaches must be escalated to the vendor relationship "
+                "owner and the Operations department.".format(c=_clause(3, 1)),
+                "{c} An annual review must be conducted for all vendors handling employee "
+                "data or providing critical business services.".format(c=_clause(3, 2)),
+            ],
+        ),
+        (
+            "4. Contract Requirements",
+            [
+                "{c} All vendor contracts must include data protection clauses, "
+                "confidentiality requirements, and termination provisions.".format(
+                    c=_clause(4, 1)
+                ),
+                "{c} Contracts for services involving personal data must include a data "
+                "processing agreement.".format(c=_clause(4, 2)),
+            ],
+        ),
+    ]
+
+
+def _confidentiality_ip():
+    return [
+        (
+            "1. Scope",
+            [
+                "This policy governs the protection of the Company's intellectual property, "
+                "trade secrets, and confidential information. It applies to all employees, "
+                "contractors, and interns from the date of hire through and beyond separation.",
+            ],
+        ),
+        (
+            "2. Confidential Information",
+            [
+                "{c} Confidential information includes but is not limited to: business "
+                "strategies, financial data, customer lists, product designs, source code, "
+                "employee records, and any information marked as confidential.".format(
+                    c=_clause(2, 1)
+                ),
+                "{c} Employees must sign a Confidentiality and Intellectual Property "
+                "Agreement as a condition of employment.".format(c=_clause(2, 2)),
+            ],
+        ),
+        (
+            "3. Intellectual Property",
+            [
+                "{c} All inventions, designs, software, and creative works produced by "
+                "employees during the course of their employment are the property of "
+                "the Company.".format(c=_clause(3, 1)),
+                "{c} Employees must disclose any inventions or creative works to their "
+                "manager and the Legal and Compliance department within {d} of creation.".format(
+                    c=_clause(3, 2), d=_days(10, 20)
+                ),
+            ],
+        ),
+        (
+            "4. Non-Compete and Non-Solicitation",
+            [
+                "{c} Employees in designated roles may be subject to non-compete "
+                "restrictions for a period of 12 months following separation, to the "
+                "extent permitted by applicable law.".format(c=_clause(4, 1)),
+                "{c} All employees are subject to a non-solicitation restriction of "
+                "12 months following separation, prohibiting solicitation of Company "
+                "employees or clients.".format(c=_clause(4, 2)),
+            ],
+        ),
+    ]
+
+
+def _drug_alcohol():
+    return [
+        (
+            "1. Policy Statement",
+            [
+                "The Company is committed to providing a drug-free and alcohol-free "
+                "workplace. This policy prohibits the use, possession, distribution, or "
+                "sale of illegal drugs or unauthorized alcohol on Company premises or "
+                "while conducting Company business.",
+            ],
+        ),
+        (
+            "2. Prohibited Conduct",
+            [
+                "{c} The use or possession of illegal drugs on Company premises or during "
+                "work hours is strictly prohibited and constitutes grounds for immediate "
+                "termination.".format(c=_clause(2, 1)),
+                "{c} Reporting to work or performing job duties while impaired by drugs "
+                "or alcohol is prohibited.".format(c=_clause(2, 2)),
+                "{c} The use of prescription medications that may impair job performance "
+                "must be disclosed to Human Resources so that reasonable accommodations "
+                "can be considered.".format(c=_clause(2, 3)),
+            ],
+        ),
+        (
+            "3. Testing",
+            [
+                "{c} The Company may conduct drug and alcohol testing in the following "
+                "circumstances: pre-employment, reasonable suspicion, post-accident, "
+                "and random testing for safety-sensitive positions.".format(c=_clause(3, 1)),
+                "{c} Refusal to submit to a required test will be treated as a positive "
+                "result and may result in disciplinary action up to and including "
+                "termination.".format(c=_clause(3, 2)),
+            ],
+        ),
+    ]
+
+
+def _attendance():
+    return [
+        (
+            "1. Purpose",
+            [
+                "This policy establishes expectations for employee attendance and "
+                "punctuality to ensure adequate staffing, minimize disruption, and "
+                "maintain productivity.",
+            ],
+        ),
+        (
+            "2. Expectations",
+            [
+                "{c} Employees are expected to report to work on time and as scheduled. "
+                "Tardiness is defined as arriving more than 5 minutes after the scheduled "
+                "start time.".format(c=_clause(2, 1)),
+                "{c} Employees must notify their supervisor of an absence or late arrival "
+                "as soon as possible, and no later than {h} before the scheduled start "
+                "time.".format(c=_clause(2, 2), h=_hours(1, 2)),
+            ],
+        ),
+        (
+            "3. Excessive Absences",
+            [
+                "{c} More than 3 unexcused absences in a 90-day period will result in "
+                "a verbal warning. Additional occurrences will follow the progressive "
+                "discipline process outlined in the Disciplinary Action Procedure.".format(
+                    c=_clause(3, 1)
+                ),
+                "{c} Absences due to approved leave (PTO, FMLA, ADA accommodations) are "
+                "not counted as unexcused absences.".format(c=_clause(3, 2)),
+            ],
+        ),
+    ]
+
+
+def _dress_code():
+    return [
+        (
+            "1. Purpose",
+            [
+                "This policy provides guidance on appropriate workplace attire to maintain "
+                "a professional image consistent with the Company's business environment "
+                "and client expectations.",
+            ],
+        ),
+        (
+            "2. General Guidelines",
+            [
+                "{c} The standard dress code is business casual. Employees should dress "
+                "in clean, neat, and appropriate attire suitable for a professional "
+                "office environment.".format(c=_clause(2, 1)),
+                "{c} On designated casual days, employees may wear jeans and casual "
+                "attire. Shorts, flip-flops, and torn clothing are not permitted at "
+                "any time.".format(c=_clause(2, 2)),
+            ],
+        ),
+        (
+            "3. Client-Facing Roles",
+            [
+                "{c} Employees in client-facing roles must adhere to business professional "
+                "dress standards when meeting with clients or attending external events.".format(
+                    c=_clause(3, 1)
+                ),
+                "{c} Department managers may establish additional dress requirements "
+                "appropriate to their business function with approval from Human "
+                "Resources.".format(c=_clause(3, 2)),
+            ],
+        ),
+        (
+            "4. Accommodations",
+            [
+                "{c} Religious and disability-related accommodations to the dress code "
+                "will be made in accordance with applicable law. Requests should be "
+                "directed to Human Resources.".format(c=_clause(4, 1)),
+            ],
+        ),
+    ]
+
+
+def _workers_comp():
+    return [
+        (
+            "1. Purpose",
+            [
+                "This policy outlines the Company's workers' compensation program and "
+                "the procedures for reporting and managing work-related injuries and "
+                "illnesses. It ensures compliance with applicable workers' compensation "
+                "laws and regulations.",
+            ],
+        ),
+        (
+            "2. Coverage",
+            [
+                "{c} All employees are covered by workers' compensation insurance from "
+                "their first day of employment.".format(c=_clause(2, 1)),
+                "{c} Injuries or illnesses are compensable when they arise out of and "
+                "in the course of employment.".format(c=_clause(2, 2)),
+            ],
+        ),
+        (
+            "3. Reporting Requirements",
+            [
+                "{c} Employees must report all work-related injuries or illnesses to "
+                "their supervisor within {h} of occurrence.".format(
+                    c=_clause(3, 1), h=_hours(4, 24)
+                ),
+                "{c} Supervisors must complete a First Report of Injury form and submit "
+                "it to Human Resources within {d}.".format(
+                    c=_clause(3, 2), d=_days(1, 2)
+                ),
+            ],
+        ),
+        (
+            "4. Return to Work",
+            [
+                "{c} Employees returning from a workers' compensation leave must provide "
+                "a medical release from their treating physician before resuming duties.".format(
+                    c=_clause(4, 1)
+                ),
+                "{c} Modified duty assignments may be offered to facilitate early return "
+                "to work, subject to medical restrictions.".format(c=_clause(4, 2)),
+            ],
+        ),
+    ]
+
+
+def _retirement():
+    return [
+        (
+            "1. Purpose",
+            [
+                "This policy describes the Company's retirement savings plan, including "
+                "eligibility, contribution matching, vesting schedules, and withdrawal "
+                "provisions.",
+            ],
+        ),
+        (
+            "2. Eligibility and Enrollment",
+            [
+                "{c} All full-time and part-time employees working 20 or more hours per "
+                "week are eligible to participate in the retirement plan after 30 days "
+                "of employment.".format(c=_clause(2, 1)),
+                "{c} Eligible employees are automatically enrolled at a default "
+                "contribution rate of {p} of gross pay. Employees may change their "
+                "contribution rate at any time.".format(c=_clause(2, 2), p=_percent(3, 6)),
+            ],
+        ),
+        (
+            "3. Company Match",
+            [
+                "{c} The Company matches employee contributions dollar-for-dollar up to "
+                "{p} of the employee's gross pay.".format(c=_clause(3, 1), p=_percent(4, 6)),
+                "{c} The Company match vests according to the following schedule: 1 year "
+                "of service: 25%; 2 years: 50%; 3 years: 75%; 4 years: 100%.".format(
+                    c=_clause(3, 2)
+                ),
+            ],
+        ),
+        (
+            "4. Hardship Withdrawals",
+            [
+                "{c} Hardship withdrawals may be permitted for qualifying financial "
+                "emergencies as defined by applicable regulations.".format(c=_clause(4, 1)),
+                "{c} Hardship withdrawal requests must be submitted to the plan "
+                "administrator with supporting documentation.".format(c=_clause(4, 2)),
+            ],
+        ),
+    ]
+
+
+def _learning_development():
+    return [
+        (
+            "1. Purpose",
+            [
+                "This framework establishes the Company's approach to employee learning "
+                "and professional development, including training programs, tuition "
+                "assistance, and professional certification support.",
+            ],
+        ),
+        (
+            "2. Training Programs",
+            [
+                "{c} All employees must complete mandatory compliance training within "
+                "{d} of hire and annually thereafter.".format(
+                    c=_clause(2, 1), d=_days(20, 30)
+                ),
+                "{c} Department-specific training requirements are determined by the "
+                "department head in coordination with Human Resources.".format(
+                    c=_clause(2, 2)
+                ),
+            ],
+        ),
+        (
+            "3. Tuition Assistance",
+            [
+                "{c} Full-time employees who have completed one year of service are "
+                "eligible for tuition assistance up to $5,250 per calendar year for "
+                "job-related coursework.".format(c=_clause(3, 1)),
+                "{c} Tuition assistance must be pre-approved by the employee's manager "
+                "and Human Resources. A minimum grade of B or equivalent is required "
+                "for reimbursement.".format(c=_clause(3, 2)),
+            ],
+        ),
+        (
+            "4. Professional Certifications",
+            [
+                "{c} The Company will reimburse fees for approved professional "
+                "certifications that are relevant to the employee's current role. "
+                "Approval must be obtained from the department head before enrollment.".format(
+                    c=_clause(4, 1)
+                ),
+                "{c} Employees who leave the Company within 12 months of receiving "
+                "certification reimbursement may be required to repay the cost.".format(
+                    c=_clause(4, 2)
+                ),
+            ],
+        ),
+    ]
+
+
+def _handbook_acknowledgment():
+    return [
+        (
+            "1. Purpose",
+            [
+                "This document confirms the employee's receipt and understanding of the "
+                "Company's Employee Handbook and all policies referenced therein.",
+            ],
+        ),
+        (
+            "2. Acknowledgment Requirements",
+            [
+                "{c} All new employees must sign the Employee Handbook Acknowledgment "
+                "form during their first day orientation.".format(c=_clause(2, 1)),
+                "{c} Updated acknowledgments are required whenever significant policy "
+                "changes are made. Employees must review and sign the acknowledgment "
+                "within {d} of notification.".format(c=_clause(2, 2), d=_days(10, 15)),
+            ],
+        ),
+        (
+            "3. At-Will Employment",
+            [
+                "{c} The Employee Handbook does not constitute a contract of employment. "
+                "Employment with the Company is at-will, meaning either the Company or "
+                "the employee may terminate the employment relationship at any time, with "
+                "or without cause or notice, subject to applicable law.".format(
+                    c=_clause(3, 1)
+                ),
+                "{c} No manager or representative of the Company has the authority to "
+                "enter into any agreement for employment for any specified period of time "
+                "unless approved by the CEO in writing.".format(c=_clause(3, 2)),
+            ],
+        ),
+    ]
+
+
+def _recognition_rewards():
+    return [
+        (
+            "1. Purpose",
+            [
+                "This policy establishes the Company's employee recognition and rewards "
+                "program to acknowledge outstanding performance, service milestones, and "
+                "contributions to Company values.",
+            ],
+        ),
+        (
+            "2. Recognition Programs",
+            [
+                "{c} Peer-to-peer recognition may be submitted at any time through the "
+                "Company's recognition platform. Recognized employees receive points "
+                "redeemable for gift cards and merchandise.".format(c=_clause(2, 1)),
+                "{c} Manager spot awards of up to $250 may be given for exceptional "
+                "contributions. Awards must be approved by the next-level manager.".format(
+                    c=_clause(2, 2)
+                ),
+            ],
+        ),
+        (
+            "3. Service Awards",
+            [
+                "{c} Service milestone awards are given at 5, 10, 15, 20, and 25 years "
+                "of service. Award values increase with each milestone.".format(
+                    c=_clause(3, 1)
+                ),
+                "{c} Service awards are presented during the annual Company meeting or "
+                "at a department celebration.".format(c=_clause(3, 2)),
+            ],
+        ),
+    ]
+
+
+def _environmental():
+    return [
+        (
+            "1. Purpose",
+            [
+                "This policy establishes the Company's commitment to environmental "
+                "responsibility and sustainability. It applies to all operations, "
+                "facilities, and business activities.",
+            ],
+        ),
+        (
+            "2. Waste Reduction",
+            [
+                "{c} All facilities must implement recycling programs for paper, plastics, "
+                "electronics, and other recyclable materials.".format(c=_clause(2, 1)),
+                "{c} Single-use plastics must be eliminated from Company-provided supplies "
+                "and cafeteria services by {d}.".format(
+                    c=_clause(2, 2), d="December 31, 2025"
+                ),
+            ],
+        ),
+        (
+            "3. Energy Conservation",
+            [
+                "{c} All new facility leases and construction must target energy "
+                "efficiency standards equivalent to LEED Silver or higher.".format(
+                    c=_clause(3, 1)
+                ),
+                "{c} Employees should power down computers, monitors, and non-essential "
+                "equipment at the end of each workday.".format(c=_clause(3, 2)),
+            ],
+        ),
+    ]
+
+
 # ---------------------------------------------------------------------------
 # Document definitions -- exactly 30
 # ---------------------------------------------------------------------------
 
 DOCUMENT_DEFS = [
-    # AML Policy (5 docs)
-    ("Anti-Money Laundering Policy", "AML Policy", _aml_overview),
-    ("KYC Customer Onboarding Procedures", "AML Policy", _kyc_procedures),
-    ("Sanctions Screening Policy", "AML Policy", _sanctions_screening),
-    ("Fraud Prevention and Detection Policy", "AML Policy", _fraud_prevention),
-    ("Transaction Monitoring Standards", "AML Policy", _aml_overview),
-    # Lending Policy (5 docs)
-    ("Retail Lending Policy", "Lending Policy", _lending_general),
-    ("Commercial Lending Standards", "Lending Policy", _lending_general),
-    ("Mortgage Underwriting Policy", "Lending Policy", _lending_general),
-    ("Credit Risk Appetite Statement", "Lending Policy", _lending_general),
-    ("Secured Lending Collateral Policy", "Lending Policy", _lending_general),
-    # Operational Risk Framework (5 docs)
-    ("Operational Risk Management Framework", "Operational Risk Framework", _oprisk_framework),
-    ("Business Continuity Policy", "Operational Risk Framework", _oprisk_framework),
-    ("Third-Party Risk Management Policy", "Operational Risk Framework", _third_party_risk),
-    ("Model Risk Management Framework", "Operational Risk Framework", _model_risk),
-    ("IT Security and Cyber Risk Policy", "Operational Risk Framework", _it_security),
-    # Product Terms (5 docs)
-    ("Current Account Terms and Conditions", "Product Terms", _product_terms),
-    ("Savings Account Terms and Conditions", "Product Terms", _product_terms),
-    ("Business Account General Terms", "Product Terms", _product_terms),
-    ("Credit Card Terms of Use", "Product Terms", _product_terms),
-    ("Investment Product Terms", "Product Terms", _product_terms),
-    # Data Protection Policy (5 docs)
-    ("Data Protection Policy", "Data Protection Policy", _data_protection),
-    ("Data Retention and Disposal Policy", "Data Protection Policy", _record_management),
-    ("Cross-Border Data Transfer Standard", "Data Protection Policy", _data_protection),
-    ("Employee Data Privacy Notice", "Data Protection Policy", _data_protection),
-    ("Customer Data Privacy Notice", "Data Protection Policy", _data_protection),
-    # Compliance Procedure (5 docs)
-    ("Regulatory Compliance Monitoring Procedure", "Compliance Procedure", _compliance_procedure),
-    ("Conduct Risk Management Policy", "Compliance Procedure", _conduct_risk),
-    ("Whistleblowing Policy", "Compliance Procedure", _whistleblowing),
-    ("Capital Adequacy Policy", "Compliance Procedure", _capital_adequacy),
-    ("Liquidity Risk Management Framework", "Compliance Procedure", _liquidity_risk),
+    # Workplace Conduct (5 docs)
+    ("Employee Code of Conduct", "Workplace Conduct", _code_of_conduct),
+    ("Anti-Harassment and Non-Discrimination Policy", "Workplace Conduct", _anti_harassment),
+    ("Workplace Drug and Alcohol Policy", "Workplace Conduct", _drug_alcohol),
+    ("Attendance and Punctuality Standards", "Workplace Conduct", _attendance),
+    ("Employee Dress Code Policy", "Workplace Conduct", _dress_code),
+    # Benefits and Leave (5 docs)
+    ("Paid Time Off Policy", "Benefits and Leave", _pto_policy),
+    ("Family and Medical Leave Policy", "Benefits and Leave", _family_medical_leave),
+    ("Employee Benefits Overview", "Benefits and Leave", _employee_benefits),
+    ("Workers Compensation Policy", "Benefits and Leave", _workers_comp),
+    ("Retirement Savings Plan Policy", "Benefits and Leave", _retirement),
+    # Operations and Safety (5 docs)
+    ("Workplace Safety and Health Policy", "Operations and Safety", _workplace_safety),
+    ("Emergency Preparedness and Response Plan", "Operations and Safety", _emergency_preparedness),
+    ("Business Continuity Policy", "Operations and Safety", _business_continuity),
+    ("Vendor and Contractor Management Policy", "Operations and Safety", _vendor_management),
+    ("Environmental Sustainability Policy", "Operations and Safety", _environmental),
+    # Employment Terms (5 docs)
+    ("New Employee Onboarding Procedures", "Employment Terms", _onboarding),
+    ("Compensation and Pay Structure Policy", "Employment Terms", _compensation),
+    ("Remote Work and Telecommuting Policy", "Employment Terms", _remote_work),
+    ("Employee Recognition and Rewards Program", "Employment Terms", _recognition_rewards),
+    ("Employee Handbook Acknowledgment", "Employment Terms", _handbook_acknowledgment),
+    # Data and Privacy (5 docs)
+    ("Data Protection and Privacy Policy", "Data and Privacy", _data_protection),
+    ("Records Retention and Disposal Policy", "Data and Privacy", _records_retention),
+    ("IT Acceptable Use Policy", "Data and Privacy", _it_acceptable_use),
+    ("Social Media and Communications Policy", "Data and Privacy", _social_media),
+    ("Intellectual Property and Confidentiality Policy", "Data and Privacy", _confidentiality_ip),
+    # HR Compliance (5 docs)
+    ("Performance Management Framework", "HR Compliance", _performance_management),
+    ("Recruitment and Hiring Standards", "HR Compliance", _recruitment),
+    ("Whistleblower Protection Policy", "HR Compliance", _whistleblower),
+    ("Diversity Equity and Inclusion Policy", "HR Compliance", _dei_policy),
+    ("Employee Separation and Offboarding Policy", "HR Compliance", _offboarding),
 ]
 
 
 def _slugify(title):
-    """Convert title to a filename-safe slug."""
     slug = title.lower()
     allowed = "abcdefghijklmnopqrstuvwxyz0123456789 "
     slug = "".join(c if c in allowed else " " for c in slug)
@@ -1002,7 +1749,7 @@ def _random_date(start_year=2023, end_year=2025):
     return start + timedelta(days=random.randint(0, delta))
 
 
-def _build_frontmatter(doc_id, title, doc_type, reg_body, jurisdiction):
+def _build_frontmatter(doc_id, title, doc_type, department, applies_to):
     effective = _random_date(2023, 2025)
     review = effective + timedelta(days=random.choice([180, 365, 730]))
     version = "{}.{}".format(random.randint(1, 5), random.randint(0, 9))
@@ -1012,8 +1759,8 @@ def _build_frontmatter(doc_id, title, doc_type, reg_body, jurisdiction):
         "title: \"{}\"".format(title),
         "doc_type: \"{}\"".format(doc_type),
         "effective_date: \"{}\"".format(effective.isoformat()),
-        "regulatory_body: \"{}\"".format(reg_body),
-        "jurisdiction: \"{}\"".format(jurisdiction),
+        "department: \"{}\"".format(department),
+        "applies_to: \"{}\"".format(applies_to),
         "version: \"{}\"".format(version),
         "status: \"Active\"",
         "review_date: \"{}\"".format(review.isoformat()),
@@ -1023,13 +1770,11 @@ def _build_frontmatter(doc_id, title, doc_type, reg_body, jurisdiction):
 
 
 def _build_body(sections):
-    """Convert list of (heading, paragraphs) into Markdown body text."""
     parts = []
     for heading, paragraphs in sections:
         parts.append("## {}".format(heading))
         parts.append("")
         for para in paragraphs:
-            # Wrap long paragraphs for readability
             wrapped = textwrap.fill(para, width=90)
             parts.append(wrapped)
             parts.append("")
@@ -1037,59 +1782,59 @@ def _build_body(sections):
 
 
 def _pad_body(body, min_words=500):
-    """If the body is too short, add additional boilerplate sections."""
     extra_sections = [
         (
             "Governance and Oversight",
             [
-                "The Board of Directors retains ultimate responsibility for the matters "
-                "covered by this document. Day-to-day oversight is delegated to the relevant "
-                "Executive Committee member as specified in the Bank's Governance Map.",
-                "The policy owner must present a summary of compliance status, key metrics, "
-                "and emerging risks to the relevant Board sub-committee at least semi-annually.",
-                "Any material exceptions to this policy must be approved by the relevant "
-                "Executive Committee member and recorded in the policy exception register. "
-                "Exceptions are valid for a maximum period of 12 months and must be reviewed "
-                "before renewal.",
+                "Senior leadership retains ultimate responsibility for the matters "
+                "covered by this document. Day-to-day oversight is delegated to the "
+                "relevant department head as specified in the Company's organizational "
+                "chart.",
+                "The policy owner must present a summary of compliance status, key "
+                "metrics, and any concerns to the Executive Leadership team at least "
+                "annually.",
+                "Any material exceptions to this policy must be approved by the "
+                "relevant VP or department head and recorded in the policy exception "
+                "log. Exceptions are valid for a maximum period of 12 months and must "
+                "be reviewed before renewal.",
             ],
         ),
         (
             "Review and Amendment",
             [
-                "This document must be reviewed at least annually or following a material "
-                "change in regulation, business strategy, or risk profile. The review must "
-                "be documented and signed off by the policy owner.",
-                "Amendments must follow the Bank's Document Change Control Procedure. "
-                "All staff affected by changes must be notified within {d} and must "
+                "This document must be reviewed at least annually or following a "
+                "material change in law, business structure, or organizational needs. "
+                "The review must be documented and signed off by the policy owner.",
+                "Amendments must follow the Company's Document Change Control Procedure. "
+                "All employees affected by changes must be notified within {d} and must "
                 "acknowledge receipt.".format(d=_days(10, 20)),
-                "Previous versions of this document must be retained in the Bank's policy "
-                "management system for audit and reference purposes.",
+                "Previous versions of this document must be retained in the Company's "
+                "policy management system for audit and reference purposes.",
             ],
         ),
         (
             "Definitions and Interpretation",
             [
-                "For the purposes of this document, the following definitions apply unless "
-                "the context requires otherwise:",
-                "\"Bank\" means the parent entity and all subsidiaries within the consolidated "
-                "group. \"Regulatory Authority\" means any governmental or statutory body with "
-                "supervisory authority over the Bank's activities, including the FCA and PRA. "
-                "\"Material\" means any item, event, or circumstance that could reasonably be "
-                "expected to influence the decision-making of the Board or senior management.",
-                "\"Business Day\" means any day other than a Saturday, Sunday, or public "
-                "holiday in England and Wales. \"Effective Date\" means the date from which "
-                "this document takes effect, as specified in the document header.",
+                "For the purposes of this document, the following definitions apply "
+                "unless the context requires otherwise:",
+                "\"Company\" means the parent entity and all subsidiaries. \"Employee\" "
+                "means any individual employed by the Company on a full-time, part-time, "
+                "or temporary basis. \"Manager\" means any individual with direct reports "
+                "or supervisory responsibilities.",
+                "\"Business Day\" means any day other than a Saturday, Sunday, or Company-"
+                "observed holiday. \"Effective Date\" means the date from which this "
+                "document takes effect, as specified in the document header.",
             ],
         ),
         (
             "Related Documents",
             [
-                "This document should be read in conjunction with the Bank's Risk Appetite "
-                "Statement, the Group Compliance Policy, the Conduct Risk Framework, and "
-                "any relevant regulatory guidance published by the FCA, PRA, or EBA.",
-                "Where there is a conflict between this document and any applicable law or "
-                "regulation, the law or regulation takes precedence. Any such conflict must "
-                "be reported to the Compliance function for resolution.",
+                "This document should be read in conjunction with the Employee Handbook, "
+                "the Code of Conduct, and any related departmental procedures referenced "
+                "within.",
+                "Where there is a conflict between this document and any applicable law "
+                "or regulation, the law or regulation takes precedence. Any such conflict "
+                "must be reported to the Legal and Compliance department for resolution.",
             ],
         ),
     ]
@@ -1099,7 +1844,10 @@ def _pad_body(body, min_words=500):
     while word_count < min_words and idx < len(extra_sections):
         heading, paragraphs = extra_sections[idx]
         section_num = random.randint(6, 12)
-        heading = "{}. {}".format(section_num, heading.split(". ", 1)[-1] if ". " in heading else heading)
+        heading = "{}. {}".format(
+            section_num,
+            heading.split(". ", 1)[-1] if ". " in heading else heading,
+        )
         body += "\n## {}\n\n".format(heading)
         for para in paragraphs:
             wrapped = textwrap.fill(para, width=90)
@@ -1119,18 +1867,16 @@ def main():
         doc_num = i + 1
         doc_id = "POL-{:03d}".format(doc_num)
 
-        reg_body = random.choice(REGULATORY_BODIES)
-        jurisdiction = random.choice(JURISDICTIONS)
+        department = random.choice(DEPARTMENTS)
+        applies_to = random.choice(APPLIES_TO)
 
-        frontmatter = _build_frontmatter(doc_id, title, doc_type, reg_body, jurisdiction)
+        frontmatter = _build_frontmatter(doc_id, title, doc_type, department, applies_to)
         sections = body_builder()
         body = _build_body(sections)
 
-        # Ensure minimum word count
         min_words = random.randint(500, 800)
         body = _pad_body(body, min_words=min_words)
 
-        # Compose full document
         slug = _slugify(title)
         filename = "{}-{}.md".format(doc_id, slug)
         filepath = os.path.join(OUTPUT_DIR, filename)

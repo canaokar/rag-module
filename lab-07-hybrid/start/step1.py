@@ -2,7 +2,7 @@
 Lab 07, Step 1: Enrich Policy Chunks with JSONB Metadata
 
 Update existing chunks in policy_chunks to add structured metadata
-including tags, regulatory_body, review_status, and last_reviewed date.
+including tags, department, review_status, and last_reviewed date.
 """
 
 import psycopg2
@@ -19,21 +19,21 @@ DB_CONFIG = {
 # Keyword-to-tag mapping: if any keyword appears in the chunk content,
 # assign the corresponding tags.
 TAG_RULES = {
-    "kyc": ["kyc", "compliance", "identity"],
-    "know your customer": ["kyc", "compliance", "identity"],
-    "anti-money laundering": ["aml", "compliance", "financial-crime"],
-    "aml": ["aml", "compliance", "financial-crime"],
-    "suspicious": ["aml", "reporting", "financial-crime"],
-    "due diligence": ["kyc", "due-diligence", "compliance"],
-    "loan": ["lending", "credit-risk"],
-    "credit": ["lending", "credit-risk"],
-    "mortgage": ["lending", "mortgage"],
-    "data protection": ["data-privacy", "compliance"],
-    "gdpr": ["data-privacy", "compliance"],
-    "risk assessment": ["risk-management", "compliance"],
-    "capital": ["capital-requirements", "regulatory"],
-    "fraud": ["fraud", "financial-crime"],
-    "transaction monitoring": ["aml", "monitoring"],
+    "onboarding": ["onboarding", "compliance", "hiring"],
+    "new hire": ["onboarding", "compliance", "hiring"],
+    "anti-harassment": ["conduct", "compliance", "workplace-safety"],
+    "harassment": ["conduct", "compliance", "workplace-safety"],
+    "disciplinary": ["conduct", "reporting", "workplace-safety"],
+    "background check": ["onboarding", "due-diligence", "compliance"],
+    "benefits": ["benefits", "leave"],
+    "leave": ["benefits", "leave"],
+    "remote work": ["benefits", "remote-work"],
+    "data protection": ["privacy", "compliance"],
+    "gdpr": ["privacy", "compliance"],
+    "performance review": ["performance", "compliance"],
+    "compensation": ["benefits", "compensation"],
+    "safety": ["safety", "workplace-safety"],
+    "time tracking": ["conduct", "monitoring"],
 }
 
 # Possible review statuses

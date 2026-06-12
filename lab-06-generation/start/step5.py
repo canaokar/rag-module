@@ -25,11 +25,11 @@ BEDROCK_MODEL_ID = "meta.llama3-8b-instruct-v1:0"
 AWS_REGION = "us-east-1"  # Change to your region
 bedrock_client = boto3.client("bedrock-runtime", region_name=AWS_REGION)
 
-SYSTEM_PROMPT = """You are PolicyChat, a banking regulatory policy assistant.
+SYSTEM_PROMPT = """You are PolicyChat, a company policy assistant.
 Answer questions using ONLY the provided context from policy documents.
 Always cite the source document title for each claim you make.
 If the context does not contain enough information to answer, say so clearly.
-Use professional, precise language appropriate for banking compliance."""
+Use professional, clear language appropriate for workplace policy guidance."""
 
 SIMILARITY_THRESHOLD = 0.3
 
@@ -77,7 +77,7 @@ def ask_policychat(query):
     5. Extract source document titles from the retrieved chunks.
 
     Args:
-        query: The user's question about banking policy.
+        query: The user's question about company policy.
 
     Returns:
         Dict with keys:
@@ -90,9 +90,9 @@ def ask_policychat(query):
 
 if __name__ == "__main__":
     test_queries = [
-        "What are the KYC requirements for new customers?",
-        "What are the AML reporting thresholds?",
-        "How often must customer risk assessments be reviewed?",
+        "What are the onboarding requirements for new employees?",
+        "What is the disciplinary action process?",
+        "How often must employee performance reviews be conducted?",
     ]
 
     for query in test_queries:

@@ -17,11 +17,11 @@ DB_CONFIG = {
 OLLAMA_URL = "http://localhost:11434/api/embed"
 OLLAMA_CHAT_URL = "http://localhost:11434/api/chat"
 
-SYSTEM_PROMPT = """You are PolicyChat, a banking regulatory policy assistant.
+SYSTEM_PROMPT = """You are PolicyChat, a company policy assistant.
 Answer questions using ONLY the provided context from policy documents.
 Always cite the source document title for each claim you make.
 If the context does not contain enough information to answer, say so clearly.
-Use professional, precise language appropriate for banking compliance."""
+Use professional, clear language appropriate for workplace policy guidance."""
 
 SIMILARITY_THRESHOLD = 0.3
 
@@ -62,10 +62,10 @@ def ask_policychat(query):
         if keyword in query_lower:
             return {
                 "answer": (
-                    "I am PolicyChat, a banking regulatory policy assistant. "
-                    "Your question appears to be outside the scope of banking "
-                    "policy and compliance. Please ask a question related to "
-                    "regulatory policies or banking guidelines."
+                    "I am PolicyChat, a company policy assistant. "
+                    "Your question appears to be outside the scope of company "
+                    "policies and procedures. Please ask a question related to "
+                    "company policies or workplace guidelines."
                 ),
                 "sources": []
             }
@@ -115,7 +115,7 @@ def ask_policychat(query):
             "answer": (
                 "I could not find sufficiently relevant policy documents to "
                 "answer your question. Please try rephrasing or ask about a "
-                "specific banking regulatory topic."
+                "specific company policy topic."
             ),
             "sources": []
         }
@@ -152,9 +152,9 @@ def ask_policychat(query):
 
 if __name__ == "__main__":
     test_queries = [
-        "What are the KYC requirements for new customers?",
-        "What are the AML reporting thresholds?",
-        "How often must customer risk assessments be reviewed?",
+        "What are the onboarding requirements for new employees?",
+        "What is the disciplinary action process?",
+        "How often must employee performance reviews be conducted?",
     ]
 
     for query in test_queries:

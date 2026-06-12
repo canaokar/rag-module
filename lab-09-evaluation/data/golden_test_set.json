@@ -1,52 +1,52 @@
 [
   {
-    "query": "What is the threshold for suspicious transaction reporting?",
-    "expected_doc_ids": ["POL-001", "POL-002"],
-    "expected_answer_contains": ["threshold", "suspicious", "reporting"]
-  },
-  {
-    "query": "What documents are required for KYC verification?",
-    "expected_doc_ids": ["POL-001", "POL-003"],
-    "expected_answer_contains": ["identity", "verification", "document"]
-  },
-  {
-    "query": "What is the maximum loan-to-value ratio?",
+    "query": "How many PTO days do employees with 5 years of service get?",
     "expected_doc_ids": ["POL-006", "POL-007"],
-    "expected_answer_contains": ["loan-to-value", "ratio", "maximum"]
+    "expected_answer_contains": ["accrual", "days", "service"]
   },
   {
-    "query": "How often must AML training be completed?",
+    "query": "What documents are required during new employee onboarding?",
+    "expected_doc_ids": ["POL-016", "POL-020"],
+    "expected_answer_contains": ["onboarding", "orientation", "document"]
+  },
+  {
+    "query": "What is the progressive discipline process?",
     "expected_doc_ids": ["POL-001", "POL-004"],
-    "expected_answer_contains": ["training", "annual", "AML"]
+    "expected_answer_contains": ["verbal", "written", "warning"]
   },
   {
-    "query": "What are the data retention requirements?",
-    "expected_doc_ids": ["POL-016", "POL-017"],
-    "expected_answer_contains": ["retention", "years", "data"]
-  },
-  {
-    "query": "What is the process for escalating compliance breaches?",
-    "expected_doc_ids": ["POL-021", "POL-022"],
-    "expected_answer_contains": ["escalation", "compliance", "breach"]
-  },
-  {
-    "query": "What are the capital adequacy requirements?",
+    "query": "How often must safety training be completed?",
     "expected_doc_ids": ["POL-011", "POL-012"],
-    "expected_answer_contains": ["capital", "adequacy", "requirement"]
+    "expected_answer_contains": ["training", "annual", "safety"]
   },
   {
-    "query": "How are customer complaints handled?",
-    "expected_doc_ids": ["POL-013", "POL-014"],
-    "expected_answer_contains": ["complaint", "resolution", "customer"]
+    "query": "What are the data retention requirements for employee records?",
+    "expected_doc_ids": ["POL-022", "POL-021"],
+    "expected_answer_contains": ["retention", "years", "records"]
   },
   {
-    "query": "What are the restrictions on insider trading?",
-    "expected_doc_ids": ["POL-022", "POL-023"],
-    "expected_answer_contains": ["insider", "trading", "restriction"]
+    "query": "What is the process for filing an employee grievance?",
+    "expected_doc_ids": ["POL-001", "POL-002"],
+    "expected_answer_contains": ["grievance", "complaint", "resolution"]
   },
   {
-    "query": "What is the approval process for new products?",
-    "expected_doc_ids": ["POL-026", "POL-027"],
-    "expected_answer_contains": ["approval", "product", "process"]
+    "query": "What are the remote work eligibility requirements?",
+    "expected_doc_ids": ["POL-018", "POL-017"],
+    "expected_answer_contains": ["remote", "eligibility", "work"]
+  },
+  {
+    "query": "How are employee complaints of harassment handled?",
+    "expected_doc_ids": ["POL-002", "POL-028"],
+    "expected_answer_contains": ["harassment", "investigation", "report"]
+  },
+  {
+    "query": "What benefits does the Company provide for health insurance?",
+    "expected_doc_ids": ["POL-008", "POL-009"],
+    "expected_answer_contains": ["health", "insurance", "coverage"]
+  },
+  {
+    "query": "What is the policy on social media use by employees?",
+    "expected_doc_ids": ["POL-024", "POL-023"],
+    "expected_answer_contains": ["social", "media", "personal"]
   }
 ]

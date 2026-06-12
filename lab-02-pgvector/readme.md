@@ -95,7 +95,7 @@ Two different index types for approximate nearest neighbor (ANN) search, plus a 
 Run `python start/step3.py` and verify:
 - Both indexes are created without errors
 - The similarity search returns 3 results
-- The most relevant result matches the query topic (identity/KYC)
+- The most relevant result matches the query topic (onboarding/documents)
 
 ---
 

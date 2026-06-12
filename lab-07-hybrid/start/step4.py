@@ -74,7 +74,7 @@ if __name__ == "__main__":
     test_sql_tags = """
         SELECT id, heading
         FROM policy_chunks
-        WHERE metadata->'tags' @> '["aml"]'::jsonb
+        WHERE metadata->'tags' @> '["conduct"]'::jsonb
     """
 
     test_sql_status = """

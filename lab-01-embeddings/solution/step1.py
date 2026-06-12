@@ -25,7 +25,7 @@ def get_embedding(text):
 
 
 if __name__ == "__main__":
-    sentence = "All customers must complete identity verification before account opening."
+    sentence = "All new employees must complete onboarding procedures before their start date."
 
     print(f"Generating embedding for: \"{sentence}\"")
     embedding = get_embedding(sentence)

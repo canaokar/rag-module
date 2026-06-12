@@ -149,7 +149,7 @@ A verification script that confirms the pipeline worked correctly. It counts rec
 
 Run `python start/step5.py` and verify:
 - Document and chunk counts match expectations
-- The test query "What are the KYC requirements?" returns relevant results
+- The test query "What are the onboarding requirements for new employees?" returns relevant results
 - Similarity scores are reasonable (the top result should be highly relevant)
 
 ---

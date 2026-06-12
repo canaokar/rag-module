@@ -1,7 +1,7 @@
 """
 Lab 11 - Capstone: Multi-Source RAG (Solution)
 
-Build a RAG system that ingests regulatory updates alongside existing policies,
+Build a RAG system that ingests policy updates alongside existing policies,
 searches across both sources, generates answers with source attribution,
 and detects potential conflicts between policies and updates.
 """
@@ -104,19 +104,19 @@ def chunk_text(text, chunk_size=500, overlap=50):
     return chunks if chunks else [text]
 
 
-def ingest_regulatory_updates(directory_path):
-    """Load and ingest regulatory update documents into the database."""
+def ingest_policy_updates(directory_path):
+    """Load and ingest policy update documents into the database."""
     conn = psycopg2.connect(**DB_CONFIG)
     cur = conn.cursor()
 
-    # Create the regulatory_updates table
+    # Create the policy_updates table
     cur.execute("""
-        CREATE TABLE IF NOT EXISTS regulatory_updates (
+        CREATE TABLE IF NOT EXISTS policy_updates (
             id SERIAL PRIMARY KEY,
             doc_id TEXT NOT NULL,
             title TEXT,
             effective_date DATE,
-            regulatory_body TEXT,
+            department TEXT,
             update_type TEXT,
             content TEXT NOT NULL,
             embedding vector(1024),
@@ -126,7 +126,7 @@ def ingest_regulatory_updates(directory_path):
     conn.commit()
 
     # Clear existing data to allow re-running
-    cur.execute("DELETE FROM regulatory_updates")
+    cur.execute("DELETE FROM policy_updates")
     conn.commit()
 
     # Process each markdown file
@@ -164,15 +164,15 @@ def ingest_regulatory_updates(directory_path):
             }
 
             cur.execute("""
-                INSERT INTO regulatory_updates
-                (doc_id, title, effective_date, regulatory_body, update_type,
+                INSERT INTO policy_updates
+                (doc_id, title, effective_date, department, update_type,
                  content, embedding, metadata)
                 VALUES (%s, %s, %s, %s, %s, %s, %s::vector, %s)
             """, (
                 metadata.get("doc_id"),
                 metadata.get("title"),
                 metadata.get("effective_date"),
-                metadata.get("regulatory_body"),
+                metadata.get("department"),
                 metadata.get("update_type"),
                 chunk,
                 str(embedding),
@@ -192,7 +192,7 @@ def ingest_regulatory_updates(directory_path):
 
 
 def multi_source_search(query, sources=None, top_k=5):
-    """Search across multiple data sources (policies and regulatory updates)."""
+    """Search across multiple data sources (policies and policy updates)."""
     if sources is None:
         sources = ["policies", "updates"]
 
@@ -225,7 +225,7 @@ def multi_source_search(query, sources=None, top_k=5):
         cur.execute("""
             SELECT EXISTS (
                 SELECT FROM information_schema.tables
-                WHERE table_name = 'regulatory_updates'
+                WHERE table_name = 'policy_updates'
             )
         """)
         table_exists = cur.fetchone()[0]
@@ -236,7 +236,7 @@ def multi_source_search(query, sources=None, top_k=5):
                        1 - (embedding <=> %s::vector) AS score,
                        doc_id,
                        title
-                FROM regulatory_updates
+                FROM policy_updates
                 ORDER BY embedding <=> %s::vector
                 LIMIT %s
             """, (str(embedding), str(embedding), top_k))
@@ -267,7 +267,7 @@ def generate_multi_source_answer(query, policy_results, update_results):
                 f"{r.get('title', 'Untitled')}]\n{r['content']}")
 
     if update_results:
-        context_parts.append("\n=== RECENT REGULATORY UPDATES ===")
+        context_parts.append("\n=== RECENT POLICY UPDATES ===")
         for r in update_results:
             context_parts.append(
                 f"[Source: Update {r.get('doc_id', 'N/A')} - "
@@ -277,11 +277,11 @@ def generate_multi_source_answer(query, policy_results, update_results):
 
     messages = [
         {"role": "system", "content": (
-            "You are a banking policy assistant with access to both existing "
-            "policy documents and recent regulatory updates. When answering:\n"
+            "You are a company policy assistant with access to both existing "
+            "policy documents and recent policy updates. When answering:\n"
             "1. Clearly attribute each piece of information to its source "
-            "(Policy Document or Regulatory Update)\n"
-            "2. If a regulatory update changes or supersedes an existing "
+            "(Policy Document or Policy Update)\n"
+            "2. If a policy update changes or supersedes an existing "
             "policy, highlight this clearly\n"
             "3. Note the document IDs when citing sources\n"
             "4. If there are conflicts between policies and updates, flag them"
@@ -312,8 +312,8 @@ def detect_conflicts(policy_results, update_results):
 
     messages = [
         {"role": "system", "content": (
-            "You are a compliance analyst. Compare existing policies with "
-            "recent regulatory updates and identify potential conflicts or "
+            "You are an HR policy analyst. Compare existing policies with "
+            "recent policy updates and identify potential conflicts or "
             "areas where existing policies may need revision.\n\n"
             "For each conflict found, provide a one-line description in this "
             "format:\n"
@@ -322,7 +322,7 @@ def detect_conflicts(policy_results, update_results):
         )},
         {"role": "user", "content": (
             f"Existing Policies:\n{policy_summary}\n\n"
-            f"Regulatory Updates:\n{update_summary}\n\n"
+            f"Policy Updates:\n{update_summary}\n\n"
             "List any conflicts:"
         )}
     ]
@@ -353,13 +353,13 @@ def detect_conflicts(policy_results, update_results):
 
 
 if __name__ == "__main__":
-    # Step 1: Ingest regulatory updates
-    updates_dir = "../data/regulatory_updates"
-    print("Ingesting regulatory updates...")
-    ingest_regulatory_updates(updates_dir)
+    # Step 1: Ingest policy updates
+    updates_dir = "../data/policy_updates"
+    print("Ingesting policy updates...")
+    ingest_policy_updates(updates_dir)
 
     # Step 2: Multi-source search
-    query = "What are the current KYC requirements and any recent changes?"
+    query = "What are the current onboarding requirements and any recent changes?"
     print(f"\nSearching: {query}")
     results = multi_source_search(query)
 

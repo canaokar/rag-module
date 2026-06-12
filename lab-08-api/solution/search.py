@@ -21,9 +21,9 @@ def search_policies(query, filters=None, top_k=5):
             conditions.append("pd.doc_type = %s")
             params.append(filters["doc_type"])
 
-        if filters.get("regulatory_body"):
-            conditions.append("pd.regulatory_body = %s")
-            params.append(filters["regulatory_body"])
+        if filters.get("department"):
+            conditions.append("pd.department = %s")
+            params.append(filters["department"])
 
         if filters.get("tag"):
             conditions.append("pc.metadata->'tags' @> %s::jsonb")
@@ -72,7 +72,7 @@ def search_policies(query, filters=None, top_k=5):
 
 
 if __name__ == "__main__":
-    results = search_policies("What are the KYC requirements?", top_k=3)
+    results = search_policies("What are the onboarding requirements for new employees?", top_k=3)
     if results:
         for r in results:
             print(f"[{r['score']:.4f}] {r['doc_title']} -- {r['heading']}")

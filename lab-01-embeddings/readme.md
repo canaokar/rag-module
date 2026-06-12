@@ -1,6 +1,6 @@
 # Lab 01: Embedding Explorer
 
-Get hands-on with text embeddings by generating vectors from banking policy sentences and measuring how similar they are to each other.
+Get hands-on with text embeddings by generating vectors from company policy sentences and measuring how similar they are to each other.
 
 ## Objectives
 
@@ -59,38 +59,38 @@ A cosine similarity function that measures the angle between two vectors. Values
 ### Key concepts
 
 - Cosine similarity = dot(a, b) / (norm(a) * norm(b))
-- Sentences about the same topic (e.g., KYC and identity verification) should score higher
-- Sentences about different topics (e.g., KYC vs mortgages) should score lower
+- Sentences about the same topic (e.g., onboarding and document verification) should score higher
+- Sentences about different topics (e.g., onboarding vs PTO) should score lower
 
 ### Checkpoint
 
 Run `python start/step2.py` and verify:
 - All four sentences are embedded successfully
 - Six pairwise similarity scores are printed
-- KYC/identity sentences have higher similarity than KYC/mortgage pairs
+- Onboarding/identification sentences have higher similarity than onboarding/PTO pairs
 
 ---
 
 ## Step 3: Related vs Unrelated Term Pairs
 
-Test the embedding model's ability to recognise synonyms and abbreviations common in banking regulation.
+Test the embedding model's ability to recognise synonyms and abbreviations common in workplace policy.
 
 Open `start/step3.py` and implement the `cosine_similarity` and `classify_pair` functions.
 
 ### What you are building
 
-A classifier that uses a similarity threshold to determine whether two terms are semantically related. This tests whether the embedding model understands domain-specific abbreviations like AML, KYC, and SAR.
+A classifier that uses a similarity threshold to determine whether two terms are semantically related. This tests whether the embedding model understands domain-specific terms like workplace conduct, onboarding, and grievance reporting.
 
 ### Key concepts
 
-- Embedding models can capture synonyms and abbreviations
+- Embedding models can capture synonyms and related terminology
 - A threshold separates "similar" from "dissimilar" pairs
-- Domain-specific terms (AML, KYC) are well represented in modern embedding models
+- Domain-specific terms (workplace conduct, onboarding) are well represented in modern embedding models
 
 ### Checkpoint
 
 Run `python start/step3.py` and verify:
-- Related pairs (e.g., "AML compliance" vs "anti-money laundering procedures") score above the threshold
+- Related pairs (e.g., "workplace conduct policy" vs "anti-harassment procedures") score above the threshold
 - Unrelated pairs score below the threshold
 - Most or all pairs are classified correctly
 
@@ -104,7 +104,7 @@ Open `start/step4.py` and implement the `cosine_similarity` and `split_into_sent
 
 ### What you are building
 
-An experiment that embeds one AML paragraph as a whole and also embeds each sentence individually, then compares the results. This demonstrates the trade-off between chunk size and embedding specificity.
+An experiment that embeds one workplace conduct paragraph as a whole and also embeds each sentence individually, then compares the results. This demonstrates the trade-off between chunk size and embedding specificity.
 
 ### Key concepts
 
@@ -119,7 +119,7 @@ Run `python start/step4.py` and verify:
 - The paragraph is split into 5 sentences
 - Each sentence's similarity to the full paragraph is printed
 - Sentence-to-sentence similarities are shown
-- Sentences closely related to the main AML topic have higher similarity to the paragraph
+- Sentences closely related to the main workplace conduct topic have higher similarity to the paragraph
 
 ---
 
